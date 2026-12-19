@@ -118,6 +118,10 @@
 
   // ---- dev tickets ----------------------------------------------------------
   var AC_RULES = [
+    [/JavaScript (removes|adds) a noindex/i, function () { return ['View Source (server HTML) and the rendered page carry the same robots meta tag']; }],
+    [/Robots meta tag ends up outside/i, function () { return ['In View Source the robots meta tag is inside <head>, before any non-head element']; }],
+    [/HTML is (larger than|close to) the 2 MB|HTML is larger than 2 MB/i, function () { return ['The HTML document is under 2 MB uncompressed']; }],
+    [/no longer earns a rich result/i, function () { return ['No time is planned on retired rich result markup (it can stay as is)']; }],
     [/blocked for|crawler view|crawlers are served/i, function () { return ['The URL returns HTTP 200 with the same page for the listed crawler user-agent(s) as for a browser, verified against the CDN/WAF rules']; }],
     [/canonical points to a URL that|canonical chain/i, function (r) { return ['The canonical target returns HTTP 200, does not redirect, is indexable and names itself as canonical']; }],
     [/canonical/i, function (r) { return ['View Source shows <link rel="canonical" href="' + (r.recommended && /^https?:/.test(r.recommended) ? r.recommended : '<this page URL>') + '">']; }],

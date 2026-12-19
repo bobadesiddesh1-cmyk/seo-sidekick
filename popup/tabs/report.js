@@ -40,7 +40,9 @@
     try {
       if (!httpRes || !httpRes.body || !window.__SEO_extractRenderMetrics) return null;
       var doc = new DOMParser().parseFromString(httpRes.body, 'text/html');
-      return window.__SEO_extractRenderMetrics(doc, url);
+      var m = window.__SEO_extractRenderMetrics(doc, url);
+      if (m && httpRes.truncated) m.truncated = true;
+      return m;
     } catch (e) { return null; }
   }
   function activeUrl(ctx) { return ctx.activeTab && ctx.activeTab.url ? ctx.activeTab.url : ''; }

@@ -151,12 +151,26 @@
       detail: 'The <html> tag has no lang attribute. It helps screen readers and browsers; search engines detect language from the content itself.', code: '<html lang="en">', codeName: 'lang.html' });
     var og = d.openGraph || {};
     if (!lowValue && (!og['og:title'] || !og['og:image'])) recos.push({ sev: 'low', title: 'Add Open Graph tags',
-      detail: 'Missing og:title/og:image. They control how links look when shared on social and messaging apps. Not a ranking factor.',
+      detail: 'Missing og:title/og:image. They control how links look when shared on social and messaging apps, and Google can also use og:image when it picks an image for the page in Discover and search results. Not a ranking factor.',
       code: '<meta property="og:title" content="Page title">\n<meta property="og:description" content="Short description">\n<meta property="og:image" content="https://example.com/share-1200x630.jpg">', codeName: 'open-graph.html', ai: 'openGraph' });
     return recos;
   }
 
   // ---- Tech / indexability ------------------------------------------------
+  var HTML_LIMIT = 2 * 1024 * 1024;
+  function htmlSizeRecos(h) {
+    var b = h && typeof h.bytes === 'number' ? h.bytes : 0;
+    if (!b) return [];
+    var mb = (b / 1048576).toFixed(1) + ' MB';
+    if (b > HTML_LIMIT) return [{ sev: 'high', title: 'HTML is larger than 2 MB (' + mb + ')',
+      detail: 'Googlebot reads only the first 2 MB of an HTML file and ignores the rest, so content, links and structured data after that point are not indexed. Move inline data, CSS and SVG into separate files, or trim the page.',
+      current: mb, recommended: 'Under 2 MB' }];
+    if (b > HTML_LIMIT * 0.75) return [{ sev: 'low', title: 'HTML is close to the 2 MB limit (' + mb + ')',
+      detail: 'Googlebot reads only the first 2 MB of an HTML file. This page is close to that limit; large inline scripts, styles or JSON are the usual cause.',
+      current: mb, recommended: 'Under 1.5 MB' }];
+    return [];
+  }
+
   function tech(d) {
     if (!d) return [];
     var op = d.onpage || {}, h = d.headers || {}, hdr = h.headers || {};
@@ -168,7 +182,7 @@
     if (robotsParsed && d.robots.status >= 200 && d.robots.status < 400) robotsBlocked = !robotsAllows(robotsParsed.groups, 'googlebot', path);
     var sm2 = d.sitemap && d.sitemap.status >= 200 && d.sitemap.status < 400 ? parseSitemap(d.sitemap.body) : null;
 
-    var recos = [];
+    var recos = htmlSizeRecos(h);
     if (h.status && (h.status < 200 || h.status >= 400)) recos.push({ sev: 'high', title: 'Fix the HTTP status',
       detail: 'The page returns HTTP ' + h.status + '. Google only indexes pages that return 200 OK.', current: 'HTTP ' + h.status, recommended: 'HTTP 200' });
     var I = intel(), cx = (I && I.urlContext(d.url)) || {};
@@ -263,7 +277,7 @@
   // that only collect training data. Blocking the second group is a legitimate
   // business choice and doesn't remove a site from AI answers.
   var AI_SEARCH_BOTS = [['OAI-SearchBot', 'ChatGPT search'], ['ChatGPT-User', 'ChatGPT browsing'], ['PerplexityBot', 'Perplexity'],
-    ['Claude-SearchBot', 'Claude search'], ['Claude-User', 'Claude browsing']];
+    ['Claude-SearchBot', 'Claude search'], ['Claude-User', 'Claude browsing'], ['Perplexity-User', 'Perplexity on request']];
   var AI_TRAINING_BOTS = [['GPTBot', 'OpenAI training'], ['ClaudeBot', 'Anthropic training'], ['Google-Extended', 'Gemini training'],
     ['CCBot', 'Common Crawl'], ['Applebot-Extended', 'Apple AI training']];
 
@@ -353,15 +367,25 @@
       var bits = [];
       if (r.requiredFixes) bits.push(r.requiredFixes + ' required');
       if (r.recommendedFixes) bits.push(r.recommendedFixes + ' recommended');
-      // FAQ / HowTo no longer produce rich results for most sites.
-      var limited = r.type === 'FAQPage' || r.type === 'HowTo';
+      // Types that no longer earn a Google rich result (FAQ, How-to, online events).
+      var limited = !!r.noRich || r.type === 'FAQPage' || r.type === 'HowTo';
+      var why = r.type === 'FAQPage' ? ' Google stopped showing FAQ rich results for all sites in May 2026, so this is low priority. The markup still helps search engines and AI tools read your questions and answers.'
+        : r.type === 'HowTo' ? ' Google no longer shows How-to rich results, so this is low priority.'
+        : r.type === 'Event' ? ' Online-only events are not eligible for Event rich results, so this is low priority.'
+        : ' This markup no longer earns a Google rich result, so this is low priority.';
       out.push({ sev: r.severity === 'required' && !limited ? 'high' : 'low',
         title: 'Improve ' + r.label + ' schema' + (r.name ? ' — ' + r.name : ''),
-        detail: bits.join(' + ') + ' field(s) added. Copy the corrected JSON-LD below and replace any placeholders.' +
-          (limited ? (r.type === 'HowTo' ? ' Google no longer shows How-to rich results, so this is low priority.' : ' Google shows FAQ rich results only for well-known government and health sites, so this is low priority for most sites.') : ''),
+        detail: bits.join(' + ') + ' field(s) added. Copy the corrected JSON-LD below and replace any placeholders.' + (limited ? why : ''),
         code: '<script type="application/ld+json">\n' + r.fixedJson + '\n<\/script>',
         codeLabel: 'Show corrected JSON-LD', codeName: ('schema-fixed-' + (r.type || 'block')).replace(/[^\w.\-]+/g, '_') + '.html' });
     });
+    var gone = (sd.retired || []).filter(function (x) { return x.type !== 'Dataset'; });
+    if (gone.length) {
+      var labels = [];
+      gone.forEach(function (x) { if (labels.indexOf(x.label) === -1) labels.push(x.label); });
+      out.push({ sev: 'low', title: 'Some markup no longer earns a rich result',
+        detail: 'This page uses ' + labels.join(', ') + ' markup. Google has retired these rich results, so they will not show in search. The markup does no harm and you can keep it, but don’t spend time perfecting it.' });
+    }
     (sd.gaps || []).forEach(function (g) {
       var r = { sev: g.severity === 'high' ? 'med' : 'low', title: g.title, detail: g.why };
       if (g.id === 'faq' || g.templateKey === 'FAQPage') r.ai = 'faqSchema';
@@ -427,6 +451,20 @@
     if (!a) return [];
     var recos = [];
 
+    // noindex added or removed by JavaScript. Google may skip rendering a page
+    // whose server HTML says noindex, so removing it with JS is unreliable.
+    var rawNo = /noindex/i.test(d.raw.robots || ''), domNo = /noindex/i.test(d.rendered.robots || '');
+    if (rawNo && !domNo) recos.push({ sev: 'high', title: 'JavaScript removes a noindex tag',
+      detail: 'The server HTML says noindex and JavaScript removes it later. When Google sees noindex in the server HTML it may skip rendering the page, so the JavaScript never runs and the page stays out of search. If this page should rank, remove noindex from the server HTML.',
+      current: d.raw.robots, recommended: d.rendered.robots || '(no robots meta)' });
+    else if (!rawNo && domNo) recos.push({ sev: 'med', title: 'JavaScript adds a noindex tag',
+      detail: 'The server HTML has no noindex, but JavaScript adds one. Google may or may not honour a noindex that only appears after rendering. If the page should stay out of search, put noindex in the server HTML; if it should rank, remove the script that adds it.',
+      current: d.raw.robots || '(no robots meta)', recommended: d.rendered.robots });
+
+    if (d.raw.robotsInBody) recos.push({ sev: rawNo ? 'high' : 'med', title: 'Robots meta tag ends up outside <head>',
+      detail: 'In the server HTML the robots meta tag lands in <body>, usually because an element that is not allowed in <head> (such as a <div>, <img> or <iframe>) comes before it and closes the head early. Search engines read robots meta tags in <head> and may ignore this one. Move the tag to the top of <head>, before any scripts or other elements.',
+      current: d.raw.robots || '(robots meta in body)' });
+
     if (a.missing.title) recos.push({ sev: 'high', title: 'Page title is added by JavaScript',
       detail: 'The <title> is missing from the raw HTML and only appears after JS runs. ' + AI_NOTE,
       current: '(no title in raw HTML)', recommended: d.rendered.title });
@@ -450,6 +488,9 @@
 
     if (a.missing.jsonLd) recos.push({ sev: 'high', title: 'Structured data is injected by JavaScript',
       detail: 'All JSON-LD on this page is added after JS runs. Many structured-data consumers (and AI crawlers) parse raw HTML only, so your schema is invisible to them. Emit JSON-LD server-side.' });
+
+    // A cut-off copy of a very large page can't be compared fairly.
+    if (d.raw.truncated) return recos;
 
     if (a.coverage < 50) recos.push({ sev: 'high', title: 'Most of the content needs JavaScript to appear',
       detail: 'Only ' + a.coverage + '% of the page text is in the raw HTML (' + a.rawWords + ' of ' + a.domWords + ' words). ' + AI_NOTE,
