@@ -6,204 +6,44 @@
   <title>SEO Sidekick</title>
   <link rel="stylesheet" href="popup.css">
 </head>
-<body>
-  <header class="app-header">
-    <div class="brand">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="10.5" cy="10.5" r="6.5"></circle>
-          <line x1="20" y1="20" x2="15.5" y2="15.5"></line>
-        </svg>
-      </span>
-      <div class="brand-text">
-        <strong>SEO Sidekick</strong>
-        <small>Free · no account · no data collected</small>
+<body class="sp">
+  <header class="hdr">
+    <span class="hdr-logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M20 20l-4.5-4.5"></path></svg></span>
+    <div class="hdr-url" id="page-url">SEO Sidekick</div>
+    <button class="hdr-btn" id="btn-share" type="button" aria-label="Share this audit" title="Share this audit"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"></path><path d="M12 3v13"></path><path d="m7 8 5-5 5 5"></path></svg></button>
+    <button class="hdr-btn" id="btn-more" type="button" aria-label="More options" aria-haspopup="menu" aria-expanded="false" title="More options"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="19" cy="12" r="1.6"></circle></svg></button>
+    <div class="menu" id="more-menu" role="menu" hidden>
+      <button role="menuitem" type="button" data-act="bulk">Audit the whole site</button>
+      <button role="menuitem" type="button" data-act="rerun">Re-run this audit</button>
+      <div class="menu-sep" role="separator"></div>
+      <div class="menu-lbl" id="theme-lbl">Theme</div>
+      <div class="menu-seg" role="group" aria-labelledby="theme-lbl">
+        <button type="button" role="menuitemradio" data-theme-set="system" aria-checked="true">System</button>
+        <button type="button" role="menuitemradio" data-theme-set="light" aria-checked="false">Light</button>
+        <button type="button" role="menuitemradio" data-theme-set="dark" aria-checked="false">Dark</button>
       </div>
+      <div class="menu-sep" role="separator"></div>
+      <a role="menuitem" href="https://www.buildwithsiddesh.com/" target="_blank" rel="noopener noreferrer">Built by BuildWithSiddesh ↗</a>
+      <div class="menu-foot">Free · no account · nothing leaves your browser</div>
     </div>
   </header>
-
-  <nav class="tabs" role="tablist" aria-label="SEO tools">
-    <button class="tab" data-tab="report" role="tab" aria-selected="false" title="All fixes — one prioritised action list">
-      <span class="tab-ico" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
-      </span>
-      <span class="tab-label">Fixes</span>
-    </button>
-    <button class="tab" data-tab="links" role="tab" aria-selected="true" title="Broken Link Checker">
-      <span class="tab-ico" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"></path><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"></path></svg>
-      </span>
-      <span class="tab-label">Links</span>
-    </button>
-    <button class="tab" data-tab="onpage" role="tab" aria-selected="false" title="On-Page Elements Analyzer">
-      <span class="tab-ico" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M8 13h8M8 17h5"></path></svg>
-      </span>
-      <span class="tab-label">On-Page</span>
-    </button>
-    <button class="tab" data-tab="schema" role="tab" aria-selected="false" title="Schema & Rich Results">
-      <span class="tab-ico" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 3-3 3-3-3z"></path><path d="M5 9l3 3-3 3-3-3z"></path><path d="M19 9l3 3-3 3-3-3z"></path><path d="M12 16l3 3-3 3-3-3z"></path><path d="M10.5 7.5l-3 3M13.5 7.5l3 3M7.5 13.5l3 3M16.5 13.5l-3 3"></path></svg>
-      </span>
-      <span class="tab-label">Schema</span>
-    </button>
-    <button class="tab" data-tab="ai" role="tab" aria-selected="false" title="AI Search / GEO readiness">
-      <span class="tab-ico" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z"></path><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"></path></svg>
-      </span>
-      <span class="tab-label">AI/GEO</span>
-    </button>
-    <button class="tab" data-tab="tech" role="tab" aria-selected="false" title="Technical: indexability, robots & sitemap">
-      <span class="tab-ico" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"></path><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 7 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0-1.1-2.7H1a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 2.6 7a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H7a1.6 1.6 0 0 0 1-1.5V1a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1 1.6 1.6 0 0 0 .3-.1"></path></svg>
-      </span>
-      <span class="tab-label">Tech</span>
-    </button>
-    <button class="tab" data-tab="render" role="tab" aria-selected="false" title="Server vs client rendering (SSR/CSR)">
-      <span class="tab-ico" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="7" rx="2"></rect><rect x="2" y="14" width="20" height="7" rx="2"></rect><path d="M6 6.5h.01M6 17.5h.01"></path></svg>
-      </span>
-      <span class="tab-label">Render</span>
-    </button>
-    <button class="tab" data-tab="hreflang" role="tab" aria-selected="false" title="Hreflang Validator">
-      <span class="tab-ico" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg>
-      </span>
-      <span class="tab-label">Hreflang</span>
-    </button>
-    <button class="tab" data-tab="highlight" role="tab" aria-selected="false" title="Dofollow / Nofollow Highlighter">
-      <span class="tab-ico" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 9.5-9.5a2 2 0 0 0 0-3l-.5-.5a2 2 0 0 0-3 0L4.5 15.5 4 20z"></path></svg>
-      </span>
-      <span class="tab-label">Highlight</span>
-    </button>
-    <button class="tab" data-tab="preview" role="tab" aria-selected="false" title="SERP Snippet Preview">
-      <span class="tab-ico" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 9h10M7 13h7"></path></svg>
-      </span>
-      <span class="tab-label">Preview</span>
-    </button>
+  <div class="vitals" id="vitals" aria-label="Page status"><span class="vchip wait">Checking this page…</span></div>
+  <nav class="vtabs" role="tablist" aria-label="Sections">
+    <button class="tab" data-tab="overview" role="tab" aria-selected="true" aria-controls="view-overview" id="tab-overview">Overview</button>
+    <button class="tab" data-tab="audit" role="tab" aria-selected="false" aria-controls="view-audit" id="tab-audit">Audit</button>
+    <button class="tab" data-tab="crawl" role="tab" aria-selected="false" aria-controls="view-crawl" id="tab-crawl">Crawl</button>
+    <button class="tab" data-tab="aisearch" role="tab" aria-selected="false" aria-controls="view-aisearch" id="tab-aisearch">AI search</button>
   </nav>
-
-  <main class="panels">
-    <!-- Fixes: consolidated recommendation engine -->
-    <section class="panel" data-panel="report">
-      <div class="panel-head">
-        <h2>All Fixes — Prioritised Action Plan</h2>
-        <p class="muted">Every issue we find across on-page, schema, technical, AI/GEO &amp; hreflang, rolled into one High→Low list with copy-paste code.</p>
-      </div>
+  <main class="views">
+    <section class="view is-active" data-view="overview" id="view-overview" role="tabpanel" aria-labelledby="tab-overview">
       <div id="report-status" class="status" role="status"></div>
       <div id="report-results" class="results"></div>
     </section>
-
-    <!-- Module 1: Links -->
-    <section class="panel is-active" data-panel="links">
-      <div class="panel-head">
-        <h2>Broken Link Checker</h2>
-        <p class="muted">Scans up to 300 links on this page. HEAD-first, 6 at a time, 8s timeout.</p>
-      </div>
-      <div class="row">
-        <button id="links-scan" class="btn btn-primary">Scan this page for broken links</button>
-        <button id="links-export" class="btn btn-ghost" disabled>Export CSV</button>
-      </div>
-      <div id="links-status" class="status" role="status"></div>
-      <div id="links-summary" class="summary hidden"></div>
-      <div id="links-results" class="results"></div>
-    </section>
-
-    <!-- Module 6: On-Page Analyzer -->
-    <section class="panel" data-panel="onpage">
-      <div class="panel-head">
-        <h2>On-Page Elements Analyzer</h2>
-        <p class="muted">Title, meta, headings, images, links, schema & a body/&lt;p&gt;-based word count.</p>
-      </div>
-      <div class="row">
-        <button id="onpage-rescan" class="btn btn-ghost">Re-analyze</button>
-        <button id="onpage-export" class="btn btn-ghost" disabled>Export CSV</button>
-      </div>
-      <div id="onpage-status" class="status" role="status"></div>
-      <div id="onpage-results" class="results"></div>
-    </section>
-
-    <!-- Schema tab -->
-    <section class="panel" data-panel="schema">
-      <div class="panel-head">
-        <h2>Schema &amp; Rich Results</h2>
-        <p class="muted">Rich-result eligibility, an @id entity graph, a JSON-LD inspector, gap detection with copy-paste templates &amp; deep validation.</p>
-      </div>
-      <div id="schema-status" class="status" role="status"></div>
-      <div id="schema-results" class="results"></div>
-    </section>
-
-    <!-- Module 8: AI/GEO -->
-    <section class="panel" data-panel="ai">
-      <div class="panel-head">
-        <h2>AI Search / GEO Readiness</h2>
-        <p class="muted">AI-crawler access, an extractability score for AI answers, keyword density & readability.</p>
-      </div>
-      <div id="ai-status" class="status" role="status"></div>
-      <div id="ai-results" class="results"></div>
-    </section>
-
-    <!-- Module 9: Tech -->
-    <section class="panel" data-panel="tech">
-      <div class="panel-head">
-        <h2>Technical &amp; Indexability</h2>
-        <p class="muted">Will Google index this? Response headers, robots.txt & XML sitemap in one check.</p>
-      </div>
-      <div id="tech-status" class="status" role="status"></div>
-      <div id="tech-results" class="results"></div>
-    </section>
-
-    <!-- Render: SSR vs CSR -->
-    <section class="panel" data-panel="render">
-      <div class="panel-head">
-        <h2>Rendering — Server vs Client</h2>
-        <p class="muted">Compares the raw HTML your server returns against the DOM after JavaScript runs — so you can see what a non-rendering crawler (and every AI bot) actually gets.</p>
-      </div>
-      <div id="render-status" class="status" role="status"></div>
-      <div id="render-results" class="results"></div>
-    </section>
-
-    <!-- Module 2: Hreflang -->
-    <section class="panel" data-panel="hreflang">
-      <div class="panel-head">
-        <h2>Hreflang Validator</h2>
-        <p class="muted">Language codes, self-reference, duplicates & return-tag reciprocity.</p>
-      </div>
-      <div class="row">
-        <button id="hreflang-rescan" class="btn btn-ghost">Re-run check</button>
-      </div>
-      <div id="hreflang-status" class="status" role="status"></div>
-      <div id="hreflang-page" class="summary hidden"></div>
-      <div id="hreflang-results" class="results"></div>
-    </section>
-
-    <!-- Module 3: Highlight -->
-    <section class="panel" data-panel="highlight">
-      <div class="panel-head">
-        <h2>Dofollow / Nofollow Highlighter</h2>
-        <p class="muted">Outlines every link: color = follow status, style = internal/external.</p>
-      </div>
-      <div class="row toggle-row">
-        <label class="switch">
-          <input type="checkbox" id="highlight-toggle">
-          <span class="slider"></span>
-        </label>
-        <span id="highlight-toggle-label">Highlight links on this page</span>
-      </div>
-      <div id="highlight-status" class="status" role="status"></div>
-      <div id="highlight-counts" class="counts-grid hidden"></div>
-      <div class="legend-static">
-        <div class="lg-row"><span class="sw g-solid"></span> Internal · dofollow</div>
-        <div class="lg-row"><span class="sw g-dash"></span> External · dofollow</div>
-        <div class="lg-row"><span class="sw r-solid"></span> Internal · nofollow</div>
-        <div class="lg-row"><span class="sw r-dash"></span> External · nofollow</div>
-      </div>
-    </section>
-
-    <!-- Module 5: Preview -->
-    <section class="panel" data-panel="preview">
+    <section class="view" data-view="audit" id="view-audit" role="tabpanel" aria-labelledby="tab-audit">
+      <details class="sec" data-sec="preview" data-mod="preview">
+        <summary><span class="sec-badge" data-badge="preview">·</span><span class="sec-t"><b>Search preview</b><small>How the page looks in Google results</small></span><svg class="sec-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="sec-body">
+    <div class="sub" data-panel="preview">
       <div class="panel-head">
         <h2>SERP Snippet Preview</h2>
         <p class="muted">Pixel-accurate title/description widths with truncation points.</p>
@@ -225,20 +65,181 @@
       <div class="preview-head"><h3>Preview</h3></div>
       <div id="preview-mount" class="serp-mount"></div>
       <p class="muted tiny">Font is an Arial-based approximation of Google's SERP rendering — see README.</p>
+    </div>
+        </div>
+      </details>
+      <details class="sec" data-sec="onpage" data-mod="onpage">
+        <summary><span class="sec-badge" data-badge="onpage">·</span><span class="sec-t"><b>On-page elements</b><small>Title, description, headings, images, canonical</small></span><svg class="sec-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="sec-body">
+    <div class="sub" data-panel="onpage">
+      <div class="panel-head">
+        <h2>On-Page Elements Analyzer</h2>
+        <p class="muted">Title, meta, headings, images, links, schema & a body/&lt;p&gt;-based word count.</p>
+      </div>
+      <div class="row">
+        <button id="onpage-rescan" class="btn btn-ghost">Re-analyze</button>
+        <button id="onpage-export" class="btn btn-ghost" disabled>Export CSV</button>
+      </div>
+      <div id="onpage-status" class="status" role="status"></div>
+      <div id="onpage-results" class="results"></div>
+    </div>
+        </div>
+      </details>
+      <details class="sec" data-sec="schema" data-mod="schema">
+        <summary><span class="sec-badge" data-badge="schema">·</span><span class="sec-t"><b>Structured data</b><small>Rich results and JSON-LD fixes</small></span><svg class="sec-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="sec-body">
+    <div class="sub" data-panel="schema">
+      <div class="panel-head">
+        <h2>Schema &amp; Rich Results</h2>
+        <p class="muted">Rich-result eligibility, an @id entity graph, a JSON-LD inspector, gap detection with copy-paste templates &amp; deep validation.</p>
+      </div>
+      <div id="schema-status" class="status" role="status"></div>
+      <div id="schema-results" class="results"></div>
+    </div>
+        </div>
+      </details>
+      <details class="sec" data-sec="links" data-mod="links">
+        <summary><span class="sec-badge" data-badge="links">·</span><span class="sec-t"><b>Links</b><small>Broken and redirecting links</small></span><svg class="sec-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="sec-body">
+    <div class="sub" data-panel="links">
+      <div class="panel-head">
+        <h2>Broken Link Checker</h2>
+        <p class="muted">Scans up to 300 links on this page. HEAD-first, 6 at a time, 8s timeout.</p>
+      </div>
+      <div class="row">
+        <button id="links-scan" class="btn btn-primary">Scan this page for broken links</button>
+        <button id="links-export" class="btn btn-ghost" disabled>Export CSV</button>
+      </div>
+      <div id="links-status" class="status" role="status"></div>
+      <div id="links-summary" class="summary hidden"></div>
+      <div id="links-results" class="results"></div>
+    </div>
+        </div>
+      </details>
+      <details class="sec" data-sec="hreflang" data-mod="hreflang">
+        <summary><span class="sec-badge" data-badge="hreflang">·</span><span class="sec-t"><b>Hreflang</b><small>Language and region alternates</small></span><svg class="sec-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="sec-body">
+    <div class="sub" data-panel="hreflang">
+      <div class="panel-head">
+        <h2>Hreflang Validator</h2>
+        <p class="muted">Language codes, self-reference, duplicates & return-tag reciprocity.</p>
+      </div>
+      <div class="row">
+        <button id="hreflang-rescan" class="btn btn-ghost">Re-run check</button>
+      </div>
+      <div id="hreflang-status" class="status" role="status"></div>
+      <div id="hreflang-page" class="summary hidden"></div>
+      <div id="hreflang-results" class="results"></div>
+    </div>
+        </div>
+      </details>
+      <details class="sec" data-sec="highlight" data-mod="highlight">
+        <summary><span class="sec-badge" data-badge="highlight">·</span><span class="sec-t"><b>Link highlighter</b><small>Outline nofollow and external links on the page</small></span><svg class="sec-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="sec-body">
+    <div class="sub" data-panel="highlight">
+      <div class="panel-head">
+        <h2>Dofollow / Nofollow Highlighter</h2>
+        <p class="muted">Outlines every link: color = follow status, style = internal/external.</p>
+      </div>
+      <div class="row toggle-row">
+        <label class="switch">
+          <input type="checkbox" id="highlight-toggle">
+          <span class="slider"></span>
+        </label>
+        <span id="highlight-toggle-label">Highlight links on this page</span>
+      </div>
+      <div id="highlight-status" class="status" role="status"></div>
+      <div id="highlight-counts" class="counts-grid hidden"></div>
+      <div class="legend-static">
+        <div class="lg-row"><span class="sw g-solid"></span> Internal · dofollow</div>
+        <div class="lg-row"><span class="sw g-dash"></span> External · dofollow</div>
+        <div class="lg-row"><span class="sw r-solid"></span> Internal · nofollow</div>
+        <div class="lg-row"><span class="sw r-dash"></span> External · nofollow</div>
+      </div>
+    </div>
+        </div>
+      </details>
+    </section>
+    <section class="view" data-view="crawl" id="view-crawl" role="tabpanel" aria-labelledby="tab-crawl">
+      <details class="sec" data-sec="tech" data-mod="tech">
+        <summary><span class="sec-badge" data-badge="tech">·</span><span class="sec-t"><b>Indexing</b><small>Status, robots.txt, canonical and sitemap</small></span><svg class="sec-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="sec-body">
+    <div class="sub" data-panel="tech">
+      <div class="panel-head">
+        <h2>Technical &amp; Indexability</h2>
+        <p class="muted">Will Google index this? Response headers, robots.txt & XML sitemap in one check.</p>
+      </div>
+      <div id="tech-status" class="status" role="status"></div>
+      <div id="tech-results" class="results"></div>
+    </div>
+        </div>
+      </details>
+      <details class="sec" data-sec="speed" data-mod="speed">
+        <summary><span class="sec-badge" data-badge="speed">·</span><span class="sec-t"><b>Speed</b><small>Core Web Vitals on this visit</small></span><svg class="sec-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="sec-body">
+          <div id="speed-results" class="results"></div>
+        </div>
+      </details>
+      <details class="sec" data-sec="render" data-mod="render">
+        <summary><span class="sec-badge" data-badge="render">·</span><span class="sec-t"><b>Server vs JavaScript</b><small>What is in the HTML and what JavaScript adds</small></span><svg class="sec-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="sec-body">
+    <div class="sub" data-panel="render">
+      <div class="panel-head">
+        <h2>Rendering — Server vs Client</h2>
+        <p class="muted">Compares the raw HTML your server returns against the DOM after JavaScript runs — so you can see what a non-rendering crawler (and every AI bot) actually gets.</p>
+      </div>
+      <div id="render-status" class="status" role="status"></div>
+      <div id="render-results" class="results"></div>
+    </div>
+        </div>
+      </details>
+      <details class="sec" data-sec="bots" data-mod="render">
+        <summary><span class="sec-badge" data-badge="bots">·</span><span class="sec-t"><b>What crawlers get</b><small>Googlebot, Bingbot and AI crawlers vs your browser</small></span><svg class="sec-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="sec-body">
+          <div id="sec-bots-host"></div>
+        </div>
+      </details>
+      <details class="sec" data-sec="clicks" data-mod="render">
+        <summary><span class="sec-badge" data-badge="clicks">·</span><span class="sec-t"><b>Content behind clicks</b><small>Load-more buttons, tabs and accordions</small></span><svg class="sec-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="sec-body">
+          <div id="sec-clicks-host"></div>
+        </div>
+      </details>
+    </section>
+    <section class="view" data-view="aisearch" id="view-aisearch" role="tabpanel" aria-labelledby="tab-aisearch">
+      <div id="aisearch-top" class="results"></div>
+      <details class="sec" data-sec="aicontent" data-mod="ai">
+        <summary><span class="sec-badge" data-badge="aicontent">·</span><span class="sec-t"><b>Content and extractability</b><small>Signals AI answers quote, keywords, readability</small></span><svg class="sec-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="sec-body">
+    <div class="sub" data-panel="ai">
+      <div class="panel-head">
+        <h2>AI Search / GEO Readiness</h2>
+        <p class="muted">AI-crawler access, an extractability score for AI answers, keyword density & readability.</p>
+      </div>
+      <div id="ai-status" class="status" role="status"></div>
+      <div id="ai-results" class="results"></div>
+    </div>
+        </div>
+      </details>
     </section>
   </main>
 
-  <footer class="app-footer">
-    <div class="foot-privacy">No analytics · no telemetry · runs on your device.</div>
-    <a class="bws" href="https://www.buildwithsiddesh.com/" target="_blank" rel="noopener noreferrer"
-       title="More free tools by Siddesh — buildwithsiddesh.com">
-      <img class="bws-logo" src="../icons/bws.svg" alt="">
-      <span class="bws-txt">
-        <b>Built by BuildWithSiddesh</b>
-        <small>Free tools, shipped in public&nbsp;↗</small>
-      </span>
-    </a>
-  </footer>
+  <div class="sheet-wrap" id="share-sheet" hidden>
+    <div class="sheet-scrim" data-close="1"></div>
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="share-title">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <div class="sheet-hd"><h2 id="share-title">Share this audit</h2>
+        <button class="hdr-btn plain" type="button" data-close="1" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+      <p class="sheet-sub" id="share-sub"></p>
+      <div class="sheet-list">
+        <button type="button" data-share="report"><span class="sh-ico">PDF</span><span><b>Client report</b><small>A clean report to save as PDF or send as HTML</small></span></button>
+        <button type="button" data-share="email"><span class="sh-ico">@</span><span><b>Client email</b><small>A plain-language summary, ready to paste</small></span></button>
+        <button type="button" data-share="tickets"><span class="sh-ico">DEV</span><span><b>Developer tickets</b><small>One ticket per fix · Markdown or Jira CSV</small></span></button>
+        <button type="button" data-share="csv"><span class="sh-ico">CSV</span><span><b>Spreadsheet</b><small>Every issue, value and fix in one file</small></span></button>
+        <button type="button" data-share="text"><span class="sh-ico">TXT</span><span><b>Copy action plan</b><small>The fixes as plain text, for chat or docs</small></span></button>
+      </div>
+    </section>
+  </div>
 
   <!-- shared libs -->
   <script src="../shared/storage.js"></script>
@@ -264,6 +265,8 @@
   <script src="tabs/hreflang.js"></script>
   <script src="tabs/highlight.js"></script>
   <script src="tabs/preview.js"></script>
+  <script src="tabs/speed.js"></script>
+  <script src="tabs/aisearch.js"></script>
   <!-- router -->
   <script src="popup.js"></script>
 </body>

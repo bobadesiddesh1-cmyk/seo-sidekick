@@ -592,9 +592,56 @@
     return recos;
   }
 
+  // ---- Speed: Core Web Vitals of this visit -----------------------------------
+  // Thresholds are Google's (web.dev/vitals): good / needs improvement / poor.
+  var CWV = { lcp: [2500, 4000], inp: [200, 500], cls: [0.1, 0.25] };
+  function vitalsRating(metric, v) {
+    if (v == null || !CWV[metric]) return '';
+    return v <= CWV[metric][0] ? 'good' : (v <= CWV[metric][1] ? 'ni' : 'poor');
+  }
+  function kb(n) { return n ? Math.round(n / 1024) + ' KB' : ''; }
+  var CWV_NOTE = ' Measured on this visit on your device; real users’ numbers (Search Console’s Core Web Vitals report) can differ.';
+  function vitals(v) {
+    if (!v) return [];
+    var recos = [];
+    var lr = vitalsRating('lcp', v.lcp);
+    if (lr === 'ni' || lr === 'poor') {
+      var e = v.lcpEl || {}, bits = [], code = '';
+      if (e.tag === 'img' && e.src) {
+        bits.push('The largest element is an image' + (e.bytes ? ' of ' + kb(e.bytes) : '') + '.');
+        if (/lazy/i.test(e.loading || '')) bits.push('It has loading="lazy", which delays the most important image on the page: remove it.');
+        if (!/high/i.test(e.fetchpriority || '')) bits.push('Give it fetchpriority="high" so the browser fetches it first.');
+        if (e.bytes > 200 * 1024) bits.push('Compress it or serve AVIF/WebP at the displayed size.');
+        code = '<img src="' + e.src + '" fetchpriority="high" decoding="async" alt="…">\n\n<!-- or, for a CSS background image -->\n<link rel="preload" as="image" href="' + e.src + '" fetchpriority="high">';
+      } else if (e.bg) {
+        bits.push('The largest element uses a CSS background image, which the browser discovers late. Preload it.');
+        code = '<link rel="preload" as="image" href="' + e.bg + '" fetchpriority="high">';
+      } else if (e.tag) {
+        bits.push('The largest element is a <' + e.tag + '>' + (e.text ? ' (“' + e.text + '”)' : '') + '. Check for render-blocking CSS, web fonts or a slow server response.');
+      }
+      if (v.ttfb > 800) bits.push('The server took ' + (v.ttfb / 1000).toFixed(1) + 's to start responding, which delays everything.');
+      recos.push({ sev: lr === 'poor' ? 'high' : 'med', title: 'Largest paint is slow (' + (v.lcp / 1000).toFixed(1) + 's)',
+        detail: 'Largest Contentful Paint should be 2.5s or less. ' + bits.join(' ') + CWV_NOTE,
+        current: (v.lcp / 1000).toFixed(1) + 's', recommended: '≤ 2.5s',
+        code: code || undefined, codeName: code ? 'lcp-fix.html' : undefined, codeMime: 'text/html' });
+    }
+    var cr = vitalsRating('cls', v.cls);
+    if (cr === 'ni' || cr === 'poor') recos.push({ sev: cr === 'poor' ? 'high' : 'med', title: 'Content shifts while the page loads (CLS ' + v.cls + ')',
+      detail: 'Cumulative Layout Shift should be 0.1 or less. Give images and embeds width and height (or aspect-ratio), reserve space for banners and ads, and avoid inserting content above what is already shown.' + CWV_NOTE,
+      current: String(v.cls), recommended: '≤ 0.1',
+      code: '<img src="…" width="1200" height="800" alt="…">\n\n.ad-slot { min-height: 250px; }', codeName: 'cls-fix.html', codeMime: 'text/html' });
+    var ir = vitalsRating('inp', v.inp);
+    if (ir === 'ni' || ir === 'poor') recos.push({ sev: ir === 'poor' ? 'high' : 'med', title: 'Slow response to clicks (INP ' + v.inp + 'ms)',
+      detail: 'Interaction to Next Paint should be 200ms or less. Break up long JavaScript tasks, defer non-essential scripts and avoid heavy work in click handlers.' + CWV_NOTE,
+      current: v.inp + 'ms', recommended: '≤ 200ms' });
+    return recos;
+  }
+
   window.SEO_RECO_RULES = {
     onpage: onpage, tech: tech, ai: ai, hreflang: hreflang, links: links, schema: schema,
-    render: render, clicks: clicks, botview: botview,
-    _util: { selfUrl: selfUrl, originOf: originOf, pathOf: pathOf, renderAnalyze: renderAnalyze }
+    render: render, clicks: clicks, botview: botview, vitals: vitals,
+    _util: { selfUrl: selfUrl, originOf: originOf, pathOf: pathOf, renderAnalyze: renderAnalyze,
+      parseRobots: parseRobots, robotsAllows: robotsAllows, vitalsRating: vitalsRating,
+      AI_SEARCH_BOTS: AI_SEARCH_BOTS, AI_TRAINING_BOTS: AI_TRAINING_BOTS }
   };
 })();

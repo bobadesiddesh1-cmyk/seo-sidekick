@@ -1,24 +1,32 @@
 /**
- * popup/tabs/report.js — "Fixes" tab: one consolidated, prioritised action list.
- * Registers window.SEO_TABS.report = { init }.
+ * popup/tabs/report.js — the Overview: one fast screen for the whole audit.
+ * Registers window.SEO_TABS.report = { init } and window.SEO_OVERVIEW.
  *
  * Runs every fast analyzer (on-page, schema, content, headers, robots.txt,
- * llms.txt, sitemap, hreflang), then aggregates recommendations from the shared
- * rules (shared/reco-rules.js) into a single High→Low list, each tagged with the
- * tool it came from. Broken-link recommendations are added on demand (the scan
- * is slow) via a button. Lazy-init: only runs when the tab is first opened.
+ * llms.txt, sitemap, hreflang, rendering, content behind clicks, Core Web
+ * Vitals), aggregates recommendations from the shared rules
+ * (shared/reco-rules.js) and shows them as:
+ *   - a 0–100 score with category bars (how it is built is one tap away)
+ *   - one-line fixes with filters; a tap opens the fix with its code
+ *   - Mark done / Ignore, remembered per site on this device
+ *   - before/after history, hand-off views (email, tickets) via Share
+ * The slow, network-heavy checks (broken links, crawler view) run only from
+ * "Run full audit". Every finished audit is announced as a `seo:audit` event
+ * so the vitals strip, section badges, Speed and AI search views update.
  */
 (function () {
   'use strict';
   window.SEO_TABS = window.SEO_TABS || {};
 
   var state = { ctx: null, running: false, data: null, links: null, scanning: false,
-               bots: null, botsBusy: false, botsProgress: '',
+               bots: null, botsBusy: false, botsProgress: '', full: false,
                pageType: null, clusters: null, aiBusy: false,
                // before/after history (shared/history.js)
                hist: null, histCount: 0, histSaved: false, trend: [], newKeys: {},
-               // hand-off preview currently open: null | 'email' | 'tickets'
-               handoff: null };
+               // what the Overview shows: list | detail | email | tickets | history | insight | how
+               view: 'list', detailKey: '', filter: 'all', showAll: false,
+               // Mark done / Ignore, per site: { issueKey: { s: 'done'|'ignored', t: ms, title } }
+               triage: {} };
 
   function init(ctx) {
     state.ctx = ctx;
@@ -38,6 +46,7 @@
   function activeUrl(ctx) { return ctx.activeTab && ctx.activeTab.url ? ctx.activeTab.url : ''; }
   function setStatus(ctx, text, isErr) {
     var s = ctx.qs('#report-status');
+    if (!s) return;
     s.className = 'status' + (isErr ? ' err' : (text ? ' busy' : ''));
     s.textContent = text;
   }
@@ -46,13 +55,17 @@
     if (state.running) return;
     if (state.data && !force) { render(ctx); return; }
     var url = activeUrl(ctx);
-    if (!/^https?:\/\//i.test(url)) { setStatus(ctx, 'Open a normal website tab to run a full audit.', true); return; }
+    if (!/^https?:\/\//i.test(url)) {
+      setStatus(ctx, 'Open a normal website tab to run an audit.', true);
+      emit({ error: 'Open a website to audit it' });
+      return;
+    }
     var origin = '', path = '/';
     try { var u = new URL(url); origin = u.origin; path = u.pathname || '/'; } catch (e) {}
 
-    state.running = true;
-    setStatus(ctx, 'Auditing the page — on-page, schema, tech, AI, hreflang & rendering', false);
-    ctx.qs('#report-results').innerHTML = '';
+    state.running = true; state.view = 'list';
+    setStatus(ctx, 'Checking this page', false);
+    renderSkeleton(ctx);
 
     var res = await Promise.all([
       ctx.send({ type: 'analyze-onpage' }),
@@ -62,7 +75,8 @@
       ctx.send({ type: 'fetch-resource', url: origin + '/robots.txt' }),
       ctx.send({ type: 'fetch-resource', url: origin + '/llms.txt', method: 'HEAD' }),
       ctx.send({ type: 'check-hreflang' }),
-      ctx.send({ type: 'analyze-rendered' })
+      ctx.send({ type: 'analyze-rendered' }),
+      ctx.send({ type: 'measure-vitals' })
     ]);
     var robots = ok(res[4]);
     var sitemapUrl = origin + '/sitemap.xml';
@@ -82,15 +96,24 @@
     state.running = false;
     setStatus(ctx, '', false);
     state.data = {
-      url: url, path: path,
-      onpage: ok(res[0]), schema: ok(res[1]), content: ok(res[2]),
-      headers: ok(res[3]), robots: robots, llms: ok(res[5]), hreflang: ok(res[6]), sitemap: sitemap,
-      rendered: ok(res[7]), rawMetrics: rawMetricsFrom(ok(res[3]), url), clicks: clicks,
-      canonicalTarget: canonicalTarget
+      url: url, path: path, origin: origin,
+      onpage: onpageData, schema: ok(res[1]), content: ok(res[2]),
+      headers: pageHttp, robots: robots, llms: ok(res[5]), hreflang: ok(res[6]), sitemap: sitemap,
+      rendered: ok(res[7]), rawMetrics: rawMetricsFrom(pageHttp, url), clicks: clicks,
+      canonicalTarget: canonicalTarget, vitals: ok(res[8])
     };
+    await loadTriage();
     state.histSaved = false;
     await updateHistory(false);
     render(ctx);
+  }
+
+  // Re-measure Core Web Vitals (after interacting with the page, for INP).
+  async function remeasureVitals(ctx) {
+    if (!state.data) return null;
+    var v = ok(await ctx.send({ type: 'measure-vitals' }));
+    if (v) { state.data.vitals = v; render(ctx); }
+    return v;
   }
 
   async function checkCrawlers(ctx) {
@@ -109,13 +132,25 @@
 
   async function scanLinks(ctx) {
     if (state.scanning) return;
-    state.scanning = true;
-    setStatus(ctx, 'Scanning links (this can take a moment)', false);
+    state.scanning = true; render(ctx);
+    setStatus(ctx, 'Checking every link on the page', false);
     var resp = await ctx.send({ type: 'scan-links' });
     state.scanning = false;
     setStatus(ctx, '', false);
     if (resp && resp.ok) { state.links = resp.data; await updateHistory(true); render(ctx); }
-    else setStatus(ctx, (resp && resp.error) ? resp.error : 'Link scan failed.', true);
+    else { render(ctx); setStatus(ctx, (resp && resp.error) ? resp.error : 'Link scan failed.', true); }
+  }
+
+  // "Run full audit": everything, including the checks that make many requests.
+  async function fullAudit(ctx) {
+    if (state.full) return;
+    state.full = true;
+    try {
+      await run(ctx, true);
+      if (!state.data) return;
+      await scanLinks(ctx);
+      await checkCrawlers(ctx);
+    } finally { state.full = false; render(ctx); }
   }
 
   function aggregate(d) {
@@ -137,6 +172,7 @@
     add(R.schema(d.schema), 'Schema');
     add(R.render({ raw: d.rawMetrics, rendered: d.rendered, url: d.url }), 'Render');
     if (R.clicks && d.clicks) add(R.clicks(d.clicks), 'Clicks');
+    if (R.vitals && d.vitals) add(R.vitals(d.vitals), 'Speed');
     if (R.botview && state.bots) add(R.botview(state.bots), 'Crawlers');
     if (state.links) add(R.links(state.links), 'Links');
     add(pageTypeRecos(d), 'Page type');
@@ -150,9 +186,10 @@
         if (prev.source.indexOf(r.source) === -1) prev.source += ' · ' + r.source;
       } else { seen[key] = r; out.push(r); }
     });
+    var order = { high: 0, med: 1, low: 2 };
+    out.sort(function (a, b) { return (order[a.sev] == null ? 1 : order[a.sev]) - (order[b.sev] == null ? 1 : order[b.sev]); });
     return out;
   }
-
 
   // ---- Page-type awareness ------------------------------------------------
   // Once the model classifies the page, we expect the schema that page type
@@ -290,6 +327,7 @@
     try {
       var sources = BASE_SOURCES.slice();
       if (state.data.clicks) sources.push('Clicks');
+      if (state.data.vitals) sources.push('Speed');
       if (state.links) sources.push('Links');
       if (state.bots) sources.push('Crawlers');
       if (state.pageType) sources.push('Page type');
@@ -412,31 +450,18 @@
       setTimeout(function () { s.textContent = o; }, 1200);
     });
   }
-  function renderHandoff(ctx, wrap, d, recos) {
+  // ---- Hand-off views (opened from the Share sheet) --------------------------
+  function handoffView(ctx, wrap, kind, d, recos) {
     var el = ctx.el, HO = window.SEO_HANDOFF;
     if (!HO) return;
-    var box = el('div', { class: 'handoff' });
-    box.appendChild(el('div', { class: 'handoff-hd' }, [
-      el('b', { text: 'Hand off' }),
-      el('small', { text: 'Share this audit with a client or your developers.' })
-    ]));
-    var row = el('div', { class: 'handoff-row' });
-    row.appendChild(tbtn(ctx, 'Client report (PDF)', function () { openReport(d, recos); }));
-    row.appendChild(tbtn(ctx, state.handoff === 'email' ? 'Hide email' : 'Client email', function () {
-      state.handoff = state.handoff === 'email' ? null : 'email'; render(ctx);
-    }));
-    if (recos.length) row.appendChild(tbtn(ctx, state.handoff === 'tickets' ? 'Hide tickets' : 'Dev tickets', function () {
-      state.handoff = state.handoff === 'tickets' ? null : 'tickets'; render(ctx);
-    }));
-    box.appendChild(row);
-
     var p = handoffPayload(d, recos), host = hostOf(d);
-    if (state.handoff === 'email') {
+    var box = el('div', { class: 'ov-pane' });
+    if (kind === 'email') {
       var m = HO.clientEmail(p);
       var full = 'Subject: ' + m.subject + '\n\n' + m.body;
-      var pv = el('div', { class: 'handoff-out' });
-      pv.appendChild(el('div', { class: 'handoff-sub' }, [el('span', { text: 'Subject' }), el('b', { text: m.subject })]));
-      pv.appendChild(el('pre', { class: 'handoff-pre', text: m.body }));
+      box.appendChild(el('h2', { class: 'ov-h2', text: 'Client email' }));
+      box.appendChild(el('div', { class: 'handoff-sub' }, [el('span', { text: 'Subject' }), el('b', { text: m.subject })]));
+      box.appendChild(el('pre', { class: 'handoff-pre', text: m.body }));
       var acts = el('div', { class: 'handoff-row' }, [
         copyBtn(ctx, 'Copy email', function () { return full; }),
         tbtn(ctx, 'Download .txt', function () {
@@ -449,13 +474,12 @@
         a.innerHTML = '<span>Open in email app</span>';
         acts.appendChild(a);
       }
-      pv.appendChild(acts);
-      pv.appendChild(el('div', { class: 'handoff-tip', text: 'Plain-language and jargon-free. Replace [Name] and [Your name], and attach the client report.' }));
-      box.appendChild(pv);
-    } else if (state.handoff === 'tickets') {
+      box.appendChild(acts);
+      box.appendChild(el('div', { class: 'handoff-tip', text: 'Plain-language and jargon-free. Replace [Name] and [Your name], and attach the client report.' }));
+    } else {
       var tickets = HO.devTickets(p);
-      var tv = el('div', { class: 'handoff-out' });
-      tv.appendChild(el('div', { class: 'handoff-row' }, [
+      box.appendChild(el('h2', { class: 'ov-h2', text: 'Developer tickets (' + tickets.length + ')' }));
+      box.appendChild(el('div', { class: 'handoff-row' }, [
         copyBtn(ctx, 'Copy all (Markdown)', function () { return HO.ticketsMarkdown(tickets); }),
         tbtn(ctx, 'Download .md', function () {
           window.SEO_CSV.downloadText('seo-tickets-' + host + '.md', HO.ticketsMarkdown(tickets), 'text/markdown');
@@ -477,83 +501,344 @@
         ]));
         list.appendChild(it);
       });
-      tv.appendChild(list);
-      tv.appendChild(el('div', { class: 'handoff-tip', text: 'One ticket per fix, with acceptance criteria. Paste into Linear, GitHub or Notion, or import the CSV into Jira.' }));
-      box.appendChild(tv);
+      box.appendChild(list);
+      box.appendChild(el('div', { class: 'handoff-tip', text: 'One ticket per fix, with acceptance criteria. Paste into Linear, GitHub or Notion, or import the CSV into Jira.' }));
     }
     wrap.appendChild(box);
   }
 
-  function render(ctx) {
-    var d = state.data, el = ctx.el;
-    var wrap = ctx.qs('#report-results');
-    wrap.innerHTML = '';
-    if (!d) return;
+  function share(kind) {
+    var ctx = state.ctx, d = state.data;
+    if (!ctx || !d) return;
+    var recos = openRecos();
+    if (kind === 'report') openReport(d, recos);
+    else if (kind === 'csv') window.SEO_CSV.download('seo-sidekick-issues-' + hostOf(d) + '.csv', issuesCsv(d, recos));
+    else if (kind === 'text') copyText(actionPlanText(d, recos));
+    else if (kind === 'email' || kind === 'tickets') { state.view = kind; render(ctx); }
+  }
 
-    var recos = aggregate(d);
-    if (window.SEO_HISTORY) recos.forEach(function (r) {
-      if (state.newKeys[window.SEO_HISTORY.issueKey(r)]) r.isNew = true;
+  // ---- Mark done / Ignore ------------------------------------------------------
+  // Ignored stays hidden on this site until restored. Done hides an issue until
+  // a later audit no longer finds it (it is fixed) or 14 days pass.
+  var DONE_TTL = 14 * 864e5;
+  function triageKey() { return 'seo_triage:' + ((state.data && state.data.origin) || ''); }
+  function keyOf(r) { return window.SEO_HISTORY ? window.SEO_HISTORY.issueKey(r) : String(r.title || '').toLowerCase(); }
+  async function loadTriage() {
+    var S = window.SEO_STORE;
+    state.triage = S ? (await S.get(triageKey(), {})) || {} : {};
+    // Done items the audit no longer finds were fixed: forget them.
+    var present = {};
+    aggregate(state.data).forEach(function (r) { present[keyOf(r)] = true; });
+    var changed = false, now = Date.now();
+    Object.keys(state.triage).forEach(function (k) {
+      var t = state.triage[k];
+      if (t && t.s === 'done' && (!present[k] || now - t.t > DONE_TTL)) { delete state.triage[k]; changed = true; }
     });
-    var counts = { high: 0, med: 0, low: 0 };
-    recos.forEach(function (r) { counts[r.sev] = (counts[r.sev] || 0) + 1; });
+    if (changed) saveTriage();
+  }
+  function saveTriage() { if (window.SEO_STORE) window.SEO_STORE.set(triageKey(), state.triage); }
+  function setTriage(r, s) {
+    var k = keyOf(r);
+    if (s) state.triage[k] = { s: s, t: Date.now(), title: r.title };
+    else delete state.triage[k];
+    saveTriage();
+  }
+  function triageOf(r) { var t = state.triage[keyOf(r)]; return t ? t.s : ''; }
+  function allRecos() {
+    if (!state.data) return [];
+    var recos = aggregate(state.data);
+    if (window.SEO_HISTORY) recos.forEach(function (r) { if (state.newKeys[keyOf(r)]) r.isNew = true; });
+    return recos;
+  }
+  function openRecos() { return allRecos().filter(function (r) { return !triageOf(r); }); }
 
-    // Summary scorecards.
-    var grid = el('div', { class: 'sc-grid' });
-    grid.appendChild(scCard(el, recos.length, 'total fixes', recos.length ? 'warn' : 'good'));
-    grid.appendChild(scCard(el, counts.high, 'high priority', counts.high ? 'bad' : 'good'));
-    grid.appendChild(scCard(el, counts.med, 'medium', counts.med ? 'warn' : 'muted'));
-    grid.appendChild(scCard(el, counts.low, 'low', 'muted'));
-    wrap.appendChild(grid);
+  // ---- The score -------------------------------------------------------------------
+  // Transparent on purpose: each category starts at 100 and loses points per open
+  // issue (High 22, Medium 9, Low 3); Speed comes from the Core Web Vitals ratings.
+  var CATS = [
+    { key: 'crawl', label: 'Crawl & index', w: 0.35, src: ['Tech', 'Render', 'Clicks', 'Crawlers', 'Links'] },
+    { key: 'onpage', label: 'On-page', w: 0.3, src: ['On-Page', 'Schema', 'Hreflang', 'Page type'] },
+    { key: 'speed', label: 'Speed', w: 0.15, src: ['Speed'] },
+    { key: 'ai', label: 'AI search', w: 0.2, src: ['AI/GEO'] }
+  ];
+  var PENALTY = { high: 22, med: 9, low: 3 };
+  function catOf(r) {
+    var first = String(r.source || '').split('·')[0].trim();
+    for (var i = 0; i < CATS.length; i++) if (CATS[i].src.indexOf(first) !== -1) return CATS[i].key;
+    return 'onpage';
+  }
+  function scores(recos) {
+    var out = {}, v = state.data && state.data.vitals, U = window.SEO_RECO_RULES && window.SEO_RECO_RULES._util;
+    CATS.forEach(function (c) { out[c.key] = 100; });
+    recos.forEach(function (r) { var k = catOf(r); if (k !== 'speed') out[k] -= PENALTY[r.sev] || 9; });
+    // Speed: good 100, needs improvement 60, poor 25, averaged over what was measured.
+    var pts = { good: 100, ni: 60, poor: 25 }, got = [];
+    if (v && U) ['lcp', 'cls', 'inp'].forEach(function (m) { var rt = U.vitalsRating(m, v[m]); if (rt) got.push(pts[rt]); });
+    out.speed = got.length ? got.reduce(function (a, b) { return a + b; }, 0) / got.length : null;
+    var sum = 0, wsum = 0;
+    CATS.forEach(function (c) {
+      if (out[c.key] == null) return;
+      out[c.key] = Math.max(0, Math.round(out[c.key]));
+      sum += out[c.key] * c.w; wsum += c.w;
+    });
+    out.total = wsum ? Math.round(sum / wsum) : 0;
+    return out;
+  }
+  function tone(n) { return n >= 85 ? 'ok' : (n >= 60 ? 'warn' : 'bad'); }
 
-    renderHistory(ctx, wrap);
+  // ---- Announce the audit to the rest of the panel -----------------------------
+  function emit(extra) {
+    var recos = state.data ? openRecos() : [];
+    var detail = extra || { data: state.data, recos: recos, all: state.data ? allRecos() : [],
+      scores: state.data ? scores(recos) : null, links: state.links, bots: state.bots,
+      running: state.running, scanning: state.scanning, botsBusy: state.botsBusy };
+    window.SEO_LAST_AUDIT = detail;
+    try { window.dispatchEvent(new CustomEvent('seo:audit', { detail: detail })); } catch (e) {}
+  }
 
-    // Toolbar.
-    var actions = el('div', { class: 'sd-actions' });
-    actions.appendChild(tbtn(ctx, 'Re-run audit', function () { run(ctx, true); }));
-    if (recos.length) actions.appendChild(tbtn(ctx, 'Export CSV (Excel)', function () {
-      window.SEO_CSV.download('seo-sidekick-issues-' + hostOf(d) + '.csv', issuesCsv(d, recos));
-    }));
-    if (recos.length) actions.appendChild(tbtn(ctx, 'Download action plan (.txt)', function () {
-      window.SEO_CSV.downloadText('seo-sidekick-action-plan-' + hostOf(d) + '.txt', actionPlanText(d, recos), 'text/plain');
-    }));
-    if (!state.links) actions.appendChild(tbtn(ctx, state.scanning ? 'Scanning…' : 'Include broken-link scan', function () { scanLinks(ctx); }));
-    actions.appendChild(tbtn(ctx, 'Audit the whole site (bulk)', function () {
-      var site = '';
-      try { site = new URL(d.url).origin; } catch (e) {}
-      try { chrome.tabs.create({ url: chrome.runtime.getURL('bulk/bulk.html' + (site ? '?site=' + encodeURIComponent(site) : '')) }); } catch (e) {}
-    }));
-    if (!state.bots && window.SEO_BOTVIEW) actions.appendChild(tbtn(ctx, state.botsBusy ? 'Checking crawlers…' : 'Include crawler check (Googlebot & AI bots)', function () { checkCrawlers(ctx); }));
-    wrap.appendChild(actions);
+  // ---- Rendering ------------------------------------------------------------------
+  var SEV_LABEL = { high: 'High', med: 'Med', low: 'Low' };
+  function firstSentence(s) {
+    s = String(s || '').replace(/\s+/g, ' ').trim();
+    var m = s.match(/^.*?[.!?](\s|$)/);
+    return (m ? m[0] : s).trim();
+  }
+  function backBar(ctx, label, right) {
+    var el = ctx.el;
+    var bar = el('div', { class: 'ov-back' });
+    var b = el('button', { class: 'ov-back-btn', type: 'button' });
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg><span>' + ctx.escapeHtml(label || 'All fixes') + '</span>';
+    b.addEventListener('click', function () { state.view = 'list'; render(ctx); });
+    bar.appendChild(b);
+    if (right) bar.appendChild(right);
+    return bar;
+  }
+  function renderSkeleton(ctx) {
+    var wrap = ctx.qs('#report-results');
+    if (!wrap) return;
+    wrap.innerHTML = '<div class="ov-skel" aria-hidden="true"><div class="sk-ring"></div><div class="sk-lines"><i></i><i></i><i></i><i></i></div></div>' +
+      '<div class="ov-skel-rows" aria-hidden="true"><i></i><i></i><i></i><i></i></div>';
+    emit({ running: true });
+  }
 
-    renderHandoff(ctx, wrap, d, recos);
+  function render(ctx) {
+    var wrap = ctx.qs('#report-results');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    var d = state.data;
+    if (!d) return;
+    var recos = allRecos();
+    var open = recos.filter(function (r) { return !triageOf(r); });
+    if (state.view === 'detail') renderDetail(ctx, wrap, recos);
+    else if (state.view === 'email' || state.view === 'tickets') { wrap.appendChild(backBar(ctx)); handoffView(ctx, wrap, state.view, d, open); }
+    else if (state.view === 'history') { wrap.appendChild(backBar(ctx)); renderHistory(ctx, wrap); }
+    else if (state.view === 'insight') { wrap.appendChild(backBar(ctx)); renderAiInsight(ctx, wrap, open); }
+    else renderList(ctx, wrap, recos, open);
+    emit();
+  }
 
-    if (!state.links || !state.bots) wrap.appendChild(el('div', { class: 'reco-hint-note',
-      text: 'Tip: the broken-link scan and the crawler check are off by default because they make extra requests. Use the buttons above to fold their fixes into this list.' }));
+  function renderList(ctx, wrap, recos, open) {
+    var el = ctx.el, sc = scores(open);
+    // Score + category bars.
+    var top = el('section', { class: 'ov-score' });
+    var ring = el('div', { class: 'ov-ring ' + tone(sc.total), role: 'img', 'aria-label': 'Score ' + sc.total + ' out of 100' });
+    ring.style.setProperty('--p', sc.total + '%');
+    ring.innerHTML = '<div class="ov-ring-in"><b>' + sc.total + '</b><small>of 100</small></div>';
+    top.appendChild(ring);
+    var cats = el('div', { class: 'ov-cats' });
+    CATS.forEach(function (c) {
+      var v = sc[c.key];
+      var row = el('div', { class: 'ov-cat' }, [
+        el('span', { class: 'ov-cat-l', text: c.label }),
+        el('span', { class: 'ov-bar' }, [el('span', { class: 'ov-bar-f ' + (v == null ? '' : tone(v)) })]),
+        el('span', { class: 'ov-cat-v', text: v == null ? '—' : String(v) })
+      ]);
+      if (v != null) row.querySelector('.ov-bar-f').style.width = v + '%';
+      cats.appendChild(row);
+    });
+    var how = el('button', { class: 'ov-link', type: 'button', text: 'How the score works' });
+    how.addEventListener('click', function () { state.view = 'how'; render(ctx); });
+    cats.appendChild(how);
+    top.appendChild(cats);
+    wrap.appendChild(top);
+    if (state.view === 'how') {
+      wrap.appendChild(el('div', { class: 'ov-how' }, [
+        el('p', { text: 'Each category starts at 100 and loses 22 points per open High issue, 9 per Medium and 3 per Low. Speed comes from Core Web Vitals measured on this visit: good 100, needs improvement 60, poor 25. The total weights Crawl & index 35%, On-page 30%, AI search 20% and Speed 15%. Ignored and done issues don’t count.' })
+      ]));
+      state.view = 'list';
+    }
 
-    // AI insight (page type + root causes) — only where on-device AI can run.
-    if (window.SEO_AI && window.SEO_RECO) {
+    // History, one line.
+    var hl = el('button', { class: 'ov-hist', type: 'button' });
+    var h = state.hist;
+    if (h) {
+      var delta = state.trend.length > 1 ? state.trend[state.trend.length - 2] - state.trend[state.trend.length - 1] : 0;
+      hl.textContent = 'Since ' + fmtWhen(h.prevTs) + ': ' + h.fixed.length + ' fixed, ' + h.added.length + ' new' +
+        (delta ? ' · ' + (delta > 0 ? delta + ' fewer issues' : (-delta) + ' more issues') : '');
+    } else hl.textContent = state.histBaseline ? 'New baseline saved after the rules update' : 'First check of this page saved · re-check after fixing';
+    hl.addEventListener('click', function () { state.view = 'history'; render(ctx); });
+    wrap.appendChild(hl);
+
+    // Filters.
+    var counts = { high: 0, med: 0, low: 0, done: 0, ignored: 0 };
+    recos.forEach(function (r) { var t = triageOf(r); if (t) counts[t]++; else counts[r.sev] = (counts[r.sev] || 0) + 1; });
+    var FILTERS = [['all', 'All', open.length], ['high', 'High', counts.high], ['med', 'Medium', counts.med], ['low', 'Low', counts.low]];
+    if (counts.done) FILTERS.push(['done', 'Done', counts.done]);
+    if (counts.ignored) FILTERS.push(['ignored', 'Ignored', counts.ignored]);
+    var fr = el('div', { class: 'ov-filters', role: 'group', 'aria-label': 'Filter fixes' });
+    FILTERS.forEach(function (f) {
+      var b = el('button', { type: 'button', class: 'ov-chip' + (state.filter === f[0] ? ' on' : ''), 'aria-pressed': state.filter === f[0] ? 'true' : 'false', text: f[1] + ' ' + f[2] });
+      b.addEventListener('click', function () { state.filter = f[0]; state.showAll = false; render(ctx); });
+      fr.appendChild(b);
+    });
+    wrap.appendChild(fr);
+
+    // Fixes, one line each.
+    var list = recos.filter(function (r) {
+      var t = triageOf(r);
+      if (state.filter === 'done' || state.filter === 'ignored') return t === state.filter;
+      if (t) return false;
+      return state.filter === 'all' || r.sev === state.filter;
+    });
+    var LIMIT = 6, shown = state.showAll ? list : list.slice(0, LIMIT);
+    var box = el('div', { class: 'ov-list' });
+    if (!list.length) {
+      box.appendChild(el('div', { class: 'ov-empty', text: state.filter === 'all' ? '✓ Nothing left to fix on this page.' : 'Nothing in this filter.' }));
+    }
+    shown.forEach(function (r) {
+      var row = el('button', { type: 'button', class: 'ov-row' });
+      var sev = el('span', { class: 'ov-sev ' + r.sev, text: SEV_LABEL[r.sev] || 'Med' });
+      var txt = el('span', { class: 'ov-row-t' }, [
+        el('b', { text: r.title }),
+        el('small', { text: String(r.source || '').split('·')[0].trim() + ' · ' + firstSentence(r.detail || (r.current != null ? 'Now: ' + r.current : '')) })
+      ]);
+      row.appendChild(sev);
+      row.appendChild(txt);
+      if (r.isNew) row.appendChild(el('span', { class: 'reco-new', text: 'New' }));
+      row.insertAdjacentHTML('beforeend', '<svg class="ov-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>');
+      row.addEventListener('click', function () { state.view = 'detail'; state.detailKey = keyOf(r); render(ctx); });
+      box.appendChild(row);
+    });
+    if (list.length > LIMIT) {
+      var more = el('button', { type: 'button', class: 'ov-more' }, [
+        el('span', { text: state.showAll ? 'Show fewer' : 'Show ' + (list.length - LIMIT) + ' more' })
+      ]);
+      more.addEventListener('click', function () { state.showAll = !state.showAll; render(ctx); });
+      box.appendChild(more);
+    }
+    wrap.appendChild(box);
+
+    // Not yet run: the slower checks.
+    var pending = [];
+    if (!state.links) pending.push('broken links');
+    if (!state.bots) pending.push('crawler view');
+    if (pending.length && !state.full) wrap.appendChild(el('div', { class: 'ov-note', text: 'Not checked yet: ' + pending.join(' and ') + '. “Run full audit” adds them.' }));
+
+    // On-device AI root causes, only where it can run.
+    if (window.SEO_AI && open.length >= 2) {
       window.SEO_AI.availability().then(function (a) {
-        if (a === 'unsupported' || a === 'unavailable') return;
-        if (ctx.qs('#report-results .ai-insight')) return;
-        var holder = ctx.el('div');
-        renderAiInsight(ctx, holder, recos);
-        var anchor = ctx.qs('#report-results .reco-section');
-        if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(holder.firstChild, anchor);
+        if (a === 'unsupported' || a === 'unavailable' || state.view !== 'list') return;
+        if (ctx.qs('#report-results .ov-ai')) return;
+        var b = el('button', { type: 'button', class: 'ov-ai', text: '✨ Explain the root causes with on-device AI' });
+        b.addEventListener('click', function () { state.view = 'insight'; render(ctx); if (!state.clusters && !state.aiBusy) runAiInsight(ctx); });
+        var note = ctx.qs('#report-results .ov-foot');
+        if (note) note.parentNode.insertBefore(b, note); else wrap.appendChild(b);
       });
     }
 
-    // The consolidated, prioritised action list (High → Low), each tagged by tool.
-    wrap.appendChild(window.SEO_RECO.section(ctx, 'Action plan',
-      'Everything to fix on this page, most important first — copy or download the code for each.',
-      recos, { empty: '✓ No issues found across the page. Great job!' }));
+    // Bottom actions.
+    var foot = el('div', { class: 'ov-foot' });
+    var sh = el('button', { type: 'button', class: 'ov-btn', text: 'Share report' });
+    sh.addEventListener('click', function () { if (window.SEO_SHELL) window.SEO_SHELL.openShare(); });
+    var busy = state.full || state.scanning || state.botsBusy;
+    var label = busy ? (state.scanning ? 'Checking links…' : (state.botsBusy ? 'Checking crawlers…' : 'Auditing…'))
+      : ((state.links && state.bots) ? 'Re-run audit' : 'Run full audit');
+    var go = el('button', { type: 'button', class: 'ov-btn primary', text: label });
+    go.disabled = busy;
+    go.addEventListener('click', function () { if (state.links && state.bots) run(ctx, true); else fullAudit(ctx); });
+    foot.appendChild(sh); foot.appendChild(go);
+    wrap.appendChild(foot);
   }
 
-  function scCard(el, num, label, tone) {
-    return el('div', { class: 'sc-card ' + (tone || '') }, [
-      el('div', { class: 'sc-num', text: String(num) }),
-      el('div', { class: 'sc-lbl', text: label })
-    ]);
+  function renderDetail(ctx, wrap, recos) {
+    var el = ctx.el;
+    // Navigate within what the list shows (open issues, or the current triage filter).
+    var pool = recos.filter(function (r) {
+      var t = triageOf(r);
+      if (state.filter === 'done' || state.filter === 'ignored') return t === state.filter;
+      return !t && (state.filter === 'all' || r.sev === state.filter);
+    });
+    var idx = -1;
+    pool.forEach(function (r, i) { if (idx < 0 && keyOf(r) === state.detailKey) idx = i; });
+    var r = idx >= 0 ? pool[idx] : recos.filter(function (x) { return keyOf(x) === state.detailKey; })[0];
+    if (!r) { state.view = 'list'; renderList(ctx, wrap, recos, recos.filter(function (x) { return !triageOf(x); })); return; }
+
+    var nav = el('div', { class: 'ov-back-r' });
+    if (idx >= 0) {
+      nav.appendChild(el('span', { class: 'ov-pos', text: (idx + 1) + ' of ' + pool.length }));
+      var nx = el('button', { type: 'button', class: 'ov-iconbtn', 'aria-label': 'Next fix' });
+      nx.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+      nx.disabled = pool.length < 2;
+      nx.addEventListener('click', function () { state.detailKey = keyOf(pool[(idx + 1) % pool.length]); render(ctx); });
+      nav.appendChild(nx);
+    }
+    wrap.appendChild(backBar(ctx, 'All fixes', nav));
+
+    var pane = el('div', { class: 'ov-pane fix-detail' });
+    pane.appendChild(el('div', { class: 'ov-meta' }, [
+      el('span', { class: 'ov-sev ' + r.sev, text: { high: 'High', med: 'Medium', low: 'Low' }[r.sev] || 'Medium' }),
+      el('span', { text: String(r.source || '') })
+    ]));
+    pane.appendChild(el('h2', { class: 'ov-h2', text: r.title }));
+    var card = window.SEO_RECO.card(ctx, r);
+    var code = card.querySelector('.reco-code');
+    if (code) code.open = true;
+    pane.appendChild(card);
+
+    var t = triageOf(r);
+    var acts = el('div', { class: 'ov-acts' });
+    var copyWhat = r.code || (r.recommended != null ? String(r.recommended) : r.title + '\n' + (r.detail || ''));
+    acts.appendChild(copyBtnPlain(ctx, r.code ? 'Copy fix' : 'Copy', copyWhat, 'primary'));
+    var done = el('button', { type: 'button', class: 'ov-btn', text: t === 'done' ? 'Not done' : 'Mark done' });
+    done.addEventListener('click', function () { setTriage(r, t === 'done' ? '' : 'done'); afterTriage(ctx, pool, idx); });
+    var ign = el('button', { type: 'button', class: 'ov-btn', text: t === 'ignored' ? 'Restore' : 'Ignore' });
+    ign.addEventListener('click', function () { setTriage(r, t === 'ignored' ? '' : 'ignored'); afterTriage(ctx, pool, idx); });
+    acts.appendChild(done); acts.appendChild(ign);
+    pane.appendChild(acts);
+    pane.appendChild(el('p', { class: 'ov-small', text: 'Done hides a fix until the next audit stops finding it. Ignored stays hidden on this site until you restore it.' }));
+    wrap.appendChild(pane);
+
+    var next = pool.filter(function (x, i) { return i !== idx; }).slice(0, 2);
+    if (next.length) {
+      var up = el('div', { class: 'ov-list ov-next' });
+      up.appendChild(el('div', { class: 'ov-next-h', text: 'Up next' }));
+      next.forEach(function (x) {
+        var row = el('button', { type: 'button', class: 'ov-row' }, [
+          el('span', { class: 'ov-sev ' + x.sev, text: SEV_LABEL[x.sev] || 'Med' }),
+          el('span', { class: 'ov-row-t' }, [el('b', { text: x.title })])
+        ]);
+        row.addEventListener('click', function () { state.detailKey = keyOf(x); render(ctx); });
+        up.appendChild(row);
+      });
+      wrap.appendChild(up);
+    }
   }
+  function afterTriage(ctx, pool, idx) {
+    var rest = pool.filter(function (x, i) { return i !== idx && !triageOf(x); });
+    if (rest.length && state.filter !== 'done' && state.filter !== 'ignored') { state.detailKey = keyOf(rest[Math.min(idx, rest.length - 1)]); }
+    else state.view = 'list';
+    render(ctx);
+  }
+  function copyBtnPlain(ctx, label, text, cls) {
+    var b = ctx.el('button', { type: 'button', class: 'ov-btn ' + (cls || ''), text: label });
+    b.addEventListener('click', function () {
+      copyText(text);
+      b.textContent = 'Copied ✓';
+      setTimeout(function () { b.textContent = label; }, 1200);
+    });
+    return b;
+  }
+
   function tbtn(ctx, label, onClick) {
     var b = ctx.el('button', { class: 'sd-btn' });
     b.innerHTML = '<span>' + ctx.escapeHtml(label) + '</span>';
@@ -606,4 +891,13 @@
   }
 
   window.SEO_TABS.report = { init: init };
+  window.SEO_OVERVIEW = {
+    run: function (force) { if (state.ctx) return run(state.ctx, force); },
+    fullAudit: function () { if (state.ctx) return fullAudit(state.ctx); },
+    remeasureVitals: function () { return state.ctx ? remeasureVitals(state.ctx) : null; },
+    checkCrawlers: function () { if (state.ctx) return checkCrawlers(state.ctx); },
+    scanLinks: function () { if (state.ctx) return scanLinks(state.ctx); },
+    share: share,
+    hasData: function () { return !!state.data; }
+  };
 })();

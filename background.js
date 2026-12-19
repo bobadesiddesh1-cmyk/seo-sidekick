@@ -18,6 +18,7 @@
  *   'analyze-content' -> Module 8  (inject/content-analyzer.js) — GEO + content intel
  *   'analyze-schema'  -> Schema tab (inject/schema-analyzer.js) — rich-result eligibility
  *   'analyze-rendered'-> Render tab (inject/render-extract.js) — post-JS DOM metrics
+ *   'measure-vitals'  -> Crawl/Overview (inject/vitals.js) — Core Web Vitals of this visit
  *   'page-context'    -> AI layer (inject/page-context.js) — compact extract for prompts
  *   'render-highlight'-> Render tab (content/render-highlighter.js) action: on|off|focus|state
  *   'scan-clicks'     -> Render/Fixes (content/click-scan.js) action: scan|outline|focus|clear
@@ -60,6 +61,7 @@ function callContentAnalyzer() { return self.__SEO_runContentAnalyzer(); }
 function callSchemaAnalyzer() { return self.__SEO_runSchemaAnalyzer(); }
 function callRenderExtract() { return self.__SEO_extractRendered(); }
 function callPageContext() { return self.__SEO_pageContext(); }
+function callMeasureVitals() { return self.__SEO_measureVitals(); }
 function callRenderHLOn(raw, opts) { return self.__SEO_renderHL.enable(raw, opts); }
 function callRenderHLOff() { return self.__SEO_renderHL.disable(); }
 function callRenderHLFocus(id) { return self.__SEO_renderHL.focus(id); }
@@ -407,6 +409,12 @@ chrome.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
           await injectFile(tab.id, 'inject/schema-analyzer.js');
           var schema = await callInPage(tab.id, callSchemaAnalyzer);
           sendResponse({ ok: true, data: schema });
+          return;
+        }
+        case 'measure-vitals': {
+          await injectFile(tab.id, 'inject/vitals.js');
+          var vit = await callInPage(tab.id, callMeasureVitals);
+          sendResponse({ ok: true, data: vit });
           return;
         }
         case 'page-context': {
