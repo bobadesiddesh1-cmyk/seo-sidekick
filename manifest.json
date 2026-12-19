@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "SEO Sidekick — Free On-Page & AI SEO Toolkit",
   "short_name": "SEO Sidekick",
-  "version": "2.1.0",
-  "description": "Free SEO toolkit: SSR vs CSR rendering check, schema fixes, AI/GEO, indexability & broken links \u2014 each with copy-paste code.",
+  "version": "3.0.0",
+  "description": "Free SEO toolkit: SSR vs CSR rendering check, schema fixes, AI/GEO, indexability & broken links — each with copy-paste code.",
   "permissions": [
     "storage",
     "activeTab",
@@ -34,5 +34,14 @@
     "32": "icons/icon32.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+S",
+        "mac": "Alt+Shift+S"
+      },
+      "description": "Open the SEO Sidekick panel"
+    }
   }
 }

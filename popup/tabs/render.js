@@ -123,9 +123,13 @@
     if (!hl.queried) { hl.queried = true; hlQuery(ctx); }
 
     // ---- Content behind clicks + crawler view ----
-    wrap.appendChild(el('div', { id: 'render-clicks', class: 'rhl ck' }));
+    // In the panel these live in their own Crawl sections; elsewhere, inline.
+    var clicksHost = ctx.qs('#sec-clicks-host') || wrap, botsHost = ctx.qs('#sec-bots-host') || wrap;
+    if (clicksHost !== wrap) clicksHost.innerHTML = '';
+    if (botsHost !== wrap) botsHost.innerHTML = '';
+    clicksHost.appendChild(el('div', { id: 'render-clicks', class: 'rhl ck' }));
     paintClicks(ctx);
-    wrap.appendChild(el('div', { id: 'render-bots', class: 'rhl bv' }));
+    botsHost.appendChild(el('div', { id: 'render-bots', class: 'rhl bv' }));
     paintBots(ctx);
 
     // ---- Side-by-side comparison ----

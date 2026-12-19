@@ -14,6 +14,15 @@ telemetry, no remote config, no sign-in.
 
 ---
 
+## What's new in v3.0: a redesigned panel
+
+- **Four views instead of ten tabs**: Overview, Audit, Crawl and AI search. Every view fits one side-panel screen; each tool sits in a collapsible section with its status in the header and starts only when opened.
+- **Overview**: a page-vitals strip (status, indexable, canonical, % server-rendered, LCP), a 0–100 score with category bars (the formula is one tap away), and the fixes as one line each with filters. A tap opens the fix with its code.
+- **Mark done / Ignore**, remembered per site on this device.
+- **Live Core Web Vitals** (LCP, INP, CLS) for this visit, with fixes for the largest-paint element (Crawl › Speed).
+- **AI search view**: eligibility for AI Overviews and AI Mode, and which AI companies' crawlers robots.txt lets read the page (search, on request, training).
+- **Share sheet** for the client report, email, developer tickets, spreadsheet and plain-text plan; a ⋯ menu with site audit, re-run and a System/Light/Dark theme; Alt+Shift+S opens the panel.
+
 ## What's new in v2.1: recommendations that think like an SEO
 
 - **Canonical intelligence** (`shared/seo-intel.js`): URL parameters are classified (tracking, session, pagination, sorting/display, filters, search, variants, content-selecting). A canonical that drops tracking, sorting or page-1 parameters is recognised as correct. Real mistakes are flagged: page N canonicalised to page 1, inner page → homepage, staging/preview domains, http canonicals, tracking parameters inside the canonical, dropped content parameters. The canonical target is fetched and checked for redirects, errors, noindex and chains.
