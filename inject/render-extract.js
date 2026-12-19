@@ -52,6 +52,8 @@
     var canonEl = q('link[rel="canonical"]');
     var canonical = canonEl ? attr(canonEl, 'href') : '';
     var robots = metaC('meta[name="robots"]');
+    var robotsInBody = false;
+    try { robotsInBody = !!(doc.body && doc.body.querySelector('meta[name="robots" i], meta[name="googlebot" i]')); } catch (e) {}
 
     // ---- headings -----------------------------------------------------------
     var headingCounts = { h1: 0, h2: 0, h3: 0, h4: 0, h5: 0, h6: 0 };
@@ -175,7 +177,7 @@
       title: title, titleLength: title.length,
       metaDescription: metaDesc,
       canonical: canonical,
-      robots: robots,
+      robots: robots, robotsInBody: robotsInBody,
       h1: h1s, headingCounts: headingCounts, headingTotal: headingTotal,
       words: { body: bodyWords, paragraphs: paraWords, paragraphCount: paraCount },
       links: { total: linkTotal, internal: linkInternal, external: linkExternal, unique: linkUnique },

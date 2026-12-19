@@ -1,65 +1,99 @@
 # Privacy Policy — SEO Sidekick
 
-_Last updated: 2026_
+_Last updated: 19 December 2026 (applies to version 3.1 and later)_
 
 **SEO Sidekick does not collect, store, transmit, or sell any personal data.**
-There are no accounts, no analytics, no telemetry, and no tracking of any kind.
-Everything the extension does runs locally in your browser.
+There are no accounts, no analytics, no telemetry, no ads and no tracking of any
+kind. The developer runs no servers and receives nothing from you. Everything
+the extension does happens in your own browser.
 
 ## What data we collect
 
 **None.** We do not collect personally identifiable information, browsing
-history, web-form data, authentication information, location, financial
-information, health information, or any personal communications. We operate no
-servers and receive nothing from you.
+history, web form data, authentication information, location, financial
+information, health information, or personal communications.
 
-## Local storage on your device
+## What stays on your device
 
-The extension uses Chrome's local storage (`chrome.storage.local`) only to
-remember your own preferences on your own device (for example, UI settings). This
-data never leaves your computer and is not shared with us or anyone else.
+The extension saves a few things in your browser's own storage
+(`chrome.storage.local` and the side panel's local storage). They never leave
+your computer and are not shared with the developer or anyone else:
+
+- your preferences, such as the light or dark theme and the last view you opened;
+- the audit history of pages you have checked (scores and issue lists), so the
+  Overview can show what changed since last time;
+- issues you mark as **Done** or **Ignore**, kept per website;
+- your bulk audit lists and results.
+
+Removing the extension deletes all of it. You can also clear history for a page
+from the History view.
 
 ## Network requests
 
-SEO Sidekick only makes network requests that **you explicitly trigger** by
-running a check, and those requests go **directly from your browser to the
-website you are analyzing** — never to us:
+SEO Sidekick only makes network requests while you are auditing a page, and they
+go **directly from your browser to the website you are checking**, never to the
+developer or to any other company:
 
-- **Broken Link Checker** — requests the link URLs on the current page to read
-  their HTTP status.
-- **Hreflang Validator** — requests each hreflang target page to verify return
-  tags.
-- **AI/GEO** and **Technical** tabs — request the current site's `robots.txt`,
-  `llms.txt`, and XML sitemap, and the current page's response headers.
+- the current page itself (to read its server HTML, status code and response
+  headers);
+- that site's `robots.txt`, `llms.txt` and XML sitemap;
+- the canonical URL and hreflang alternate pages the current page points to;
+- the links on the page, when you run the link check or the full audit;
+- the current page fetched with a search or AI crawler's user agent, when you
+  run the crawler check or the full audit;
+- the URLs you enter yourself, when you run a bulk audit.
 
-No data from these requests is collected, logged, or transmitted to the
-developer. The extension has no backend.
+Nothing from these requests is logged, stored remotely or sent anywhere else.
+
+## Page speed measurement
+
+Core Web Vitals (LCP, INP, CLS) are measured inside the page you are viewing,
+using the browser's built-in performance data. No speed data is sent to Google
+or to any other service.
+
+## On-device AI
+
+Some optional features (drafting titles, meta descriptions, alt text and
+structured data, and explaining root causes) use the AI model
+built into Chrome (Gemini Nano, via Chrome's Prompt API) when your browser has
+it. That model runs **entirely on your device**: the page text it reads is not
+sent to Google, to the developer or to anyone else. If the model is not
+available, these features are simply hidden.
 
 ## Permissions
 
-Permissions are used solely to provide the features above:
+Permissions are used only to provide the features above:
 
-- **activeTab / scripting** — to read the current page's content (headings,
-  links, images, structured data, etc.) when you open the panel or a tool.
-- **host permissions (all sites)** — required so the checks above can fetch link
-  targets, `robots.txt`, sitemaps, and response headers of the site you are
-  analyzing.
-- **storage** — to remember your local preferences and the audit history of
-  pages you have checked (kept only on your device; you can clear it per page).
-- **sidePanel** — to show the extension's interface in Chrome's side panel.
-- **declarativeNetRequestWithHostAccess** — when you run the "Crawler view"
-  check, to send that single request with a crawler's User-Agent (e.g.
-  Googlebot, GPTBot). The rule applies only to the extension's own request and
-  is removed immediately; your normal browsing is never modified.
+- **activeTab / scripting** — to read the current page's content (title,
+  headings, links, images, structured data, speed timings) when you audit it.
+- **host permissions (all sites)** — so the checks above can fetch the page's
+  server HTML, `robots.txt`, sitemaps, link targets and response headers of the
+  site you are checking. Browsers block these cross-site reads otherwise.
+- **storage** — to keep the preferences, history and Done/Ignore lists
+  described above on your device.
+- **sidePanel** — to show the extension in Chrome's side panel.
+- **declarativeNetRequestWithHostAccess** — when you run the crawler check, to
+  send that one request with a crawler's user agent (for example Googlebot). The
+  rule applies only to the extension's own request and is removed straight
+  after; your normal browsing is never changed.
 
 ## Data sharing and sale
 
-We do not sell, rent, or share any data, because we do not collect any.
+We do not sell, rent, transfer or share any data, because we do not collect any.
+We do not use data for any purpose unrelated to auditing the page you are
+viewing, and never to determine creditworthiness or for lending.
+
+## Children
+
+SEO Sidekick is a tool for website owners and is not directed at children. It
+collects no data from anyone.
 
 ## Changes to this policy
 
-If this policy changes, the updated version will be posted at this URL.
+If this policy changes, the updated version will be posted at this address with
+a new "Last updated" date.
 
 ## Contact
 
-Questions? Contact the developer at **bobadesiddesh1@gmail.com**.
+Questions? Contact the developer at **bobadesiddesh1@gmail.com**, or visit
+https://www.buildwithsiddesh.com/.

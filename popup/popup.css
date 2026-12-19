@@ -537,6 +537,8 @@ body.fullpage .verdict, body.fullpage .hf-card, body.fullpage .sd-item {
 .elig-badge { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; }
 .elig-badge.ok { background: var(--ok); }
 .elig-badge.blocked { background: var(--warn); }
+.elig-card.norich { border-left: 4px solid var(--border-strong, var(--fg-soft)); }
+.elig-badge.norich { background: var(--fg-soft); font-weight: 700; }
 .elig-titles { flex: 1 1 auto; min-width: 0; }
 .elig-t { font-weight: 700; font-size: 13.5px; }
 .elig-s { font-size: 11.5px; color: var(--fg-soft); margin-top: 1px; }

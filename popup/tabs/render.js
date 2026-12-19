@@ -60,7 +60,7 @@
     if (!raw) { setStatus(ctx, 'Could not parse the raw HTML.', true); return; }
 
     setStatus(ctx, '', false);
-    state.data = { url: url, raw: raw, rendered: rendered, http: http, rawBytes: http.body.length };
+    state.data = { url: url, raw: raw, rendered: rendered, http: http, rawBytes: http.bytes || http.body.length, rawCut: !!http.truncated };
     render(ctx);
     if (hl.on) hlOn(ctx);
     ckScan(ctx);
@@ -300,9 +300,9 @@
       list.appendChild(el('div', { class: 'sd-note', text: '…and ' + (d.items.length - 60) + ' more, outlined on the page.' }));
     }
     box.appendChild(list);
-    if (state.data && state.data.rawBytes >= 600000) {
+    if (state.data && state.data.rawCut) {
       box.appendChild(el('div', { class: 'sd-note',
-        text: 'The server HTML was larger than 600 KB and was truncated, so blocks near the bottom of the page may be flagged incorrectly.' }));
+        text: 'The server HTML was larger than 3 MB and was cut off, so blocks near the bottom of the page may be flagged incorrectly.' }));
     }
   }
 

@@ -103,8 +103,8 @@
       BlogPosting:    { label: 'Blog Posting',        req: ['headline', 'image'], rec: ['author', 'datePublished', 'dateModified', 'publisher'], docs: 'article' },
       BreadcrumbList: { label: 'Breadcrumb',          req: ['itemListElement'], rec: [], docs: 'breadcrumb', special: 'breadcrumb' },
       Product:        { label: 'Product',             req: ['name', 'image'], rec: ['description', 'brand', 'sku', 'aggregateRating', 'review'], docs: 'product', special: 'product' },
-      FAQPage:        { label: 'FAQ',                 req: ['mainEntity'], rec: [], docs: 'faqpage', special: 'faq',
-                        note: 'Since 2023 Google shows FAQ rich results only for well-known government and health sites. The markup is still valid and helps machines read your Q&A.' },
+      FAQPage:        { label: 'FAQ',                 req: ['mainEntity'], rec: [], docs: 'faqpage', special: 'faq', noRich: true,
+                        note: 'Google stopped showing FAQ rich results for all sites on 7 May 2026. Google says it still reads the markup to understand the page, and other search engines and AI tools can use it, so there is no need to remove it.' },
       QAPage:         { label: 'Q&A',                 req: ['mainEntity'], rec: [], docs: 'qapage' },
       Recipe:         { label: 'Recipe',              req: ['name', 'image'], rec: ['author', 'datePublished', 'description', 'recipeIngredient', 'recipeInstructions', 'aggregateRating', 'nutrition'], docs: 'recipe' },
       Event:          { label: 'Event',               req: ['name', 'startDate', 'location'], rec: ['endDate', 'eventStatus', 'offers', 'performer', 'image'], docs: 'event' },
@@ -112,13 +112,25 @@
       Organization:   { label: 'Organization',        req: ['name', 'url'], rec: ['logo', 'sameAs', 'contactPoint'], docs: 'organization' },
       LocalBusiness:  { label: 'Local Business',      req: ['name', 'address'], rec: ['telephone', 'openingHours', 'geo', 'image', 'priceRange', 'url'], docs: 'local-business' },
       JobPosting:     { label: 'Job Posting',         req: ['title', 'description', 'datePosted', 'hiringOrganization'], rec: ['jobLocation', 'baseSalary', 'employmentType', 'validThrough'], docs: 'job-posting' },
-      HowTo:          { label: 'How-to',              req: ['name', 'step'], rec: ['image', 'totalTime', 'tool', 'supply'], docs: 'how-to',
+      HowTo:          { label: 'How-to',              req: ['name', 'step'], rec: ['image', 'totalTime', 'tool', 'supply'], docs: 'how-to', noRich: true,
                         note: 'Google stopped showing How-to rich results in 2023. The markup is valid but no longer produces a rich result.' },
       Review:         { label: 'Review snippet',      req: ['itemReviewed', 'reviewRating', 'author'], rec: ['datePublished', 'reviewBody', 'publisher'], docs: 'review-snippet' },
       AggregateRating:{ label: 'Aggregate rating',    req: ['ratingValue'], rec: ['reviewCount', 'ratingCount', 'bestRating'], docs: 'review-snippet' },
       SoftwareApplication: { label: 'Software App',   req: ['name'], rec: ['offers', 'aggregateRating', 'operatingSystem', 'applicationCategory'], docs: 'software-app' },
       WebSite:        { label: 'Site name',           req: ['url', 'name'], rec: ['alternateName'], docs: 'site-names',
                         note: 'Google uses WebSite markup on the homepage to choose the site name shown in results. The sitelinks search box it once enabled was retired in 2024.' }
+    };
+    // Types whose Google rich result has been retired (or never was a Search
+    // rich result). The markup is harmless; it just no longer earns a feature.
+    var RETIRED = {
+      Course:              { label: 'Course info', note: 'Google retired Course info rich results. The markup is harmless but no longer produces a rich result.' },
+      Occupation:          { label: 'Estimated salary', note: 'Google retired Estimated salary rich results. The markup is harmless but no longer produces a rich result.' },
+      SpecialAnnouncement: { label: 'Special announcement', note: 'Google retired Special announcement (COVID-19) rich results. The markup no longer produces a rich result.' },
+      Vehicle:             { label: 'Vehicle listing', note: 'Google retired Vehicle listing rich results. The markup is harmless but no longer produces a rich result.' },
+      Car:                 { label: 'Vehicle listing', note: 'Google retired Vehicle listing rich results. The markup is harmless but no longer produces a rich result.' },
+      ClaimReview:         { label: 'Fact check', note: 'Google stopped showing ClaimReview (fact check) rich results in 2025. The markup no longer produces a rich result.' },
+      Quiz:                { label: 'Practice problem', note: 'Google retired Practice problem rich results in 2026. The markup is harmless but no longer produces a rich result.' },
+      Dataset:             { label: 'Dataset', note: 'Dataset markup is used by Google Dataset Search, not by Google Search results. Keep it if you want the data listed in Dataset Search.' }
     };
     // Types that carry meaning but aren't rich-result eligible on their own.
     var KNOWN_NONRICH = ['WebPage', 'WebSite', 'Person', 'ImageObject', 'Offer',
@@ -303,19 +315,30 @@
     // (entities lost their node ref to keep payload small; recompute here from a
     // second light pass storing nodes.)
     // -- Simpler: redo a targeted pass collecting nodes for RICH types only.
-    var richNodes = [];
+    var richNodes = [], retiredHits = [], retiredSeen = {};
+    var TOP_ONLY = { Organization: 1, LocalBusiness: 1, WebSite: 1 };
     (function collectRich() {
-      function visit(node, depth) {
+      // nested = reached through another entity's property (e.g. a Course's
+      // provider), not a top-level item or an @graph member.
+      function visit(node, depth, nested) {
         if (depth > 8 || node == null) return;
-        if (Array.isArray(node)) { node.forEach(function (n) { visit(n, depth + 1); }); return; }
+        if (Array.isArray(node)) { node.forEach(function (n) { visit(n, depth + 1, nested); }); return; }
         if (!isObj(node)) return;
-        if (node['@graph']) visit(node['@graph'], depth + 1);
+        if (node['@graph']) visit(node['@graph'], depth + 1, false);
         var ts = asTypeArray(node['@type']);
-        var hit = ts.filter(function (t) { return RICH[t]; });
-        if (hit.length) richNodes.push({ node: node, types: ts, hit: hit });
+        // Organization / site-name markup only matters as a standalone item;
+        // a nested publisher or provider is not a rich result on its own.
+        var hit = ts.filter(function (t) { return RICH[t] && !(nested && TOP_ONLY[t]); });
+        if (hit.length) richNodes.push({ node: node, types: ts, hit: hit, nested: !!nested });
+        ts.forEach(function (t) {
+          if (!RETIRED[t]) return;
+          var k = t + '|' + (node['@id'] || '') + '|' + (node.name || '');
+          if (retiredSeen[k]) return; retiredSeen[k] = true;
+          retiredHits.push({ type: t, label: RETIRED[t].label, name: String(node.name || '').slice(0, 80), note: RETIRED[t].note });
+        });
         Object.keys(node).forEach(function (k) {
           if (k.charAt(0) === '@') return;
-          visit(node[k], depth + 1);
+          visit(node[k], depth + 1, true);
         });
       }
       scripts.forEach(function (s) {
@@ -325,6 +348,13 @@
       });
     })();
 
+    function isOnlineOnly(node) {
+      var mode = String(node.eventAttendanceMode || '');
+      if (/OnlineEventAttendanceMode/i.test(mode)) return true;
+      if (/Offline|Mixed/i.test(mode)) return false;
+      var locs = Array.isArray(node.location) ? node.location : (node.location ? [node.location] : []);
+      return locs.length > 0 && locs.every(function (l) { return isObj(l) && asTypeArray(l['@type']).indexOf('VirtualLocation') !== -1; });
+    }
     var eligSeen = {};
     richNodes.forEach(function (rn) {
       rn.hit.forEach(function (tp) {
@@ -334,14 +364,27 @@
         var required = [], recommended = [];
         var special = spec.special ? evalSpecial(spec.special, rn.node, spec.req) : null;
         if (special) required = special;
-        else spec.req.forEach(function (p) { required.push({ name: p, present: has(rn.node, p) }); });
+        else spec.req.forEach(function (p) {
+          // A Review nested inside the thing it reviews needs no itemReviewed.
+          if (p === 'itemReviewed' && rn.nested) return;
+          required.push({ name: p, present: has(rn.node, p) });
+        });
         spec.rec.forEach(function (p) { recommended.push({ name: p, present: has(rn.node, p) }); });
         var missingReq = required.filter(function (r) { return !r.present; }).map(function (r) { return r.name; });
+        var noRich = !!spec.noRich, note = spec.note || '';
+        // Online-only events are not eligible for Event rich results.
+        if (tp === 'Event' && isOnlineOnly(rn.node)) {
+          noRich = true;
+          note = 'This looks like an online-only event. Google shows Event rich results only for events that take place at a physical location, so this one is not eligible.';
+        }
+        // A learning video (VideoObject that is also a LearningResource) no longer gets its own rich result.
+        if (tp === 'VideoObject' && rn.types.indexOf('LearningResource') !== -1)
+          note = 'Google retired the Learning video rich result. This can still appear as a normal video result.';
         eligibility.push({
           type: tp, label: spec.label, docs: spec.docs,
           name: String(rn.node.name || rn.node.headline || rn.node.title || '').slice(0, 80),
-          required: required, recommended: recommended,
-          eligible: missingReq.length === 0, missingRequired: missingReq, note: spec.note || '',
+          required: required, recommended: recommended, noRich: noRich,
+          eligible: !noRich && missingReq.length === 0, missingRequired: missingReq, note: note,
           missingRecommended: recommended.filter(function (r) { return !r.present; }).map(function (r) { return r.name; })
         });
       });
@@ -454,6 +497,7 @@
         var spec = RICH[tp];
         if (spec.special) applySpecialFix(spec.special, node, fixed, changes);
         else spec.req.forEach(function (p) {
+          if (p === 'itemReviewed' && rn.nested) return;
           if (!has(node, p)) { fixed[p] = deriveValue(p); changes.push({ field: p, kind: 'required' }); }
         });
         spec.rec.forEach(function (p) {
@@ -469,6 +513,7 @@
       recommendations.push({
         type: primary, label: RICH[primary].label, docs: RICH[primary].docs,
         name: String(node.name || node.headline || node.title || '').slice(0, 80),
+        noRich: !!RICH[primary].noRich || (primary === 'Event' && isOnlineOnly(node)),
         severity: reqCount ? 'required' : 'recommended',
         requiredFixes: reqCount,
         recommendedFixes: changes.length - reqCount,
@@ -515,7 +560,7 @@
       gaps.push({ id: 'faq', title: 'FAQ-style content without FAQPage schema',
         why: 'The page has a question/answer layout (' +
           (detailsPairs >= 3 ? detailsPairs + ' expandable items' : dtdd >= 3 ? dtdd + ' definition items' : qHeadings + ' question headings') +
-          ') but no FAQPage markup. Note that Google now shows FAQ rich results only for well-known government and health sites, so for most sites this markup helps machines (including AI tools) read the Q&A rather than adding a rich result.',
+          ') but no FAQPage markup. Google no longer shows FAQ rich results (since May 2026), so this will not add a rich result. The markup still helps search engines and AI tools read the questions and answers.',
         templateKey: 'FAQPage', severity: 'low' });
     }
 
@@ -563,7 +608,8 @@
     if (rdfaNodes.length || q('[vocab]')) formats.push('RDFa');
 
     var eligibleCount = eligibility.filter(function (e) { return e.eligible; }).length;
-    var blockedCount = eligibility.length - eligibleCount;
+    var blockedCount = eligibility.filter(function (e) { return !e.eligible && !e.noRich; }).length;
+    var noRichCount = eligibility.filter(function (e) { return e.noRich; }).length + retiredHits.length;
     var errorCount = validation.filter(function (v) { return v.level === 'error'; }).length;
     var warnCount = validation.filter(function (v) { return v.level === 'warn'; }).length;
 
@@ -574,7 +620,7 @@
       counts: {
         blocks: blocks.length, invalidBlocks: invalidCount,
         entities: entities.length, types: allTypes.length,
-        eligible: eligibleCount, blocked: blockedCount,
+        eligible: eligibleCount, blocked: blockedCount, noRich: noRichCount,
         gaps: gaps.length, errors: errorCount, warnings: warnCount,
         recommendations: recommendations.length,
         microdata: microItems.length, rdfa: rdfaNodes.length
@@ -582,6 +628,7 @@
       allTypes: allTypes,
       blocks: blocks,
       eligibility: eligibility,
+      retired: retiredHits,
       recommendations: recommendations,
       graph: { nodes: graphNodes, edges: edges, brokenRefs: brokenRefs },
       gaps: gaps,

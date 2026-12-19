@@ -14,6 +14,15 @@ telemetry, no remote config, no sign-in.
 
 ---
 
+## What's new in v3.1: up-to-date Google rules
+
+- **FAQ rich results**: Google stopped showing them for all sites on 7 May 2026. FAQ markup is now reported as valid but with no rich result, and FAQ fixes are low priority.
+- **Retired rich results** are flagged instead of reported as eligible: Course info, Estimated salary, Learning video, Special announcement, Vehicle listing, ClaimReview and Practice problem. Dataset markup is noted as Dataset Search only.
+- **Online-only events** are marked as not eligible for Event rich results.
+- **New checks**: HTML over Googlebot's 2 MB limit, a noindex that JavaScript adds or removes, and a robots meta tag that ends up outside `<head>`.
+- **Fewer false alarms**: a company named inside other markup (for example a course provider) is no longer flagged as a broken Organization entry, and a review nested in a product no longer needs `itemReviewed`.
+- Up-to-date AI crawler names, a refreshed privacy policy (linked from the ⋯ menu) and new store screenshots.
+
 ## What's new in v3.0: a redesigned panel
 
 - **Four views instead of ten tabs**: Overview, Audit, Crawl and AI search. Every view fits one side-panel screen; each tool sits in a collapsible section with its status in the header and starts only when opened.

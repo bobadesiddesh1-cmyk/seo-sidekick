@@ -173,6 +173,7 @@
     }
     grid.appendChild(card(c.eligible || 0, 'rich-result eligible', (c.eligible ? 'good' : 'muted')));
     grid.appendChild(card(c.blocked || 0, 'blocked (missing fields)', (c.blocked ? 'warn' : 'muted')));
+    if (c.noRich) grid.appendChild(card(c.noRich, 'no longer a rich result', 'muted'));
     grid.appendChild(card(c.recommendations || 0, 'fixes ready', (c.recommendations ? 'warn' : 'good')));
     grid.appendChild(card(c.gaps || 0, 'opportunities', (c.gaps ? 'warn' : 'good')));
     grid.appendChild(card(c.errors || 0, 'errors', (c.errors ? 'bad' : 'good')));
@@ -210,18 +211,36 @@
     var el = ctx.el;
     var sec = block(ctx, 'Rich-result eligibility', 'Detected types mapped to Google rich results.');
     var list = d.eligibility || [];
-    if (!list.length) {
+    var retired = d.retired || [];
+    if (!list.length && !retired.length) {
       sec.appendChild(el('div', { class: 'sd-note', text: 'No rich-result eligible types detected on this page.' }));
       return sec;
     }
+    retired.forEach(function (r) {
+      var card = el('div', { class: 'elig-card norich' });
+      card.appendChild(el('div', { class: 'elig-head' }, [
+        el('span', { class: 'elig-badge norich', text: '–' }),
+        el('div', { class: 'elig-titles' }, [
+          el('div', { class: 'elig-t', text: r.label + (r.name ? ' — ' + r.name : '') }),
+          el('div', { class: 'elig-s', text: 'No longer a Google rich result' })
+        ]),
+        el('span', { class: 'elig-type', text: r.type })
+      ]));
+      card.appendChild(el('div', { class: 'elig-note', text: r.note }));
+      sec.appendChild(card);
+    });
     list.forEach(function (e) {
-      var card = el('div', { class: 'elig-card ' + (e.eligible ? 'ok' : 'blocked') });
+      var tone = e.noRich ? 'norich' : (e.eligible ? 'ok' : 'blocked');
+      var sub = e.noRich ? (e.missingRequired.length ? 'No rich result · markup has ' + e.missingRequired.length + ' missing field' + (e.missingRequired.length === 1 ? '' : 's') : 'Valid markup · no rich result')
+        : e.eligible ? (e.note ? 'Valid markup' : 'Eligible for rich results')
+        : 'Blocked — ' + e.missingRequired.length + ' required field' + (e.missingRequired.length === 1 ? '' : 's') + ' missing';
+      var card = el('div', { class: 'elig-card ' + tone });
       var head = el('div', { class: 'elig-head' }, [
-        el('span', { class: 'elig-badge ' + (e.eligible ? 'ok' : 'blocked'),
-          html: (e.eligible ? checkSvg() : xSvg()) }),
+        e.noRich ? el('span', { class: 'elig-badge norich', text: '–' })
+          : el('span', { class: 'elig-badge ' + tone, html: (e.eligible ? checkSvg() : xSvg()) }),
         el('div', { class: 'elig-titles' }, [
           el('div', { class: 'elig-t', text: e.label + (e.name ? ' — ' + e.name : '') }),
-          el('div', { class: 'elig-s', text: e.eligible ? (e.note ? 'Valid markup' : 'Eligible for rich results') : 'Blocked — ' + e.missingRequired.length + ' required field' + (e.missingRequired.length === 1 ? '' : 's') + ' missing' })
+          el('div', { class: 'elig-s', text: sub })
         ]),
         el('span', { class: 'elig-type', text: e.type })
       ]);

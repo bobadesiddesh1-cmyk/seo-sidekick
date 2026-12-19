@@ -83,12 +83,17 @@ for free.
 | Small promo tile | 440×280 | `store/promo-small-440x280.png` | Optional (recommended) |
 | Marquee promo | 1400×560 | `store/promo-marquee-1400x560.png` | Optional |
 
-**Screenshots — capture 3–5 (required):** with the extension loaded, open a
-content page (a blog article works well), click the icon to open the side panel,
-and screenshot each tab. Good ones: On-Page (headings outline + schema),
-AI/GEO (score + AI-crawler access), Tech (indexability verdict), Links. Crop each
-to **1280×800**. Tip: `chrome://extensions` → your extension → take clean shots;
-or use the browser's device toolbar to size the window.
+**Screenshots (required, the store shows up to 5):** ready-made 1280×800 images
+are in `store/screenshots/`. Upload these five, in this order:
+
+1. `01-overview.jpg` (score and top fixes)
+2. `02-fix-detail.jpg` (a fix with its code)
+3. `07-ai-search.jpg` (AI search readiness)
+4. `03-crawler-view.jpg` (crawler comparison)
+5. `05-speed.jpg` (Core Web Vitals)
+
+The others (`04-site-audit`, `06-rendering`, `08-structured-data`,
+`09-client-handoff`) can replace any of these, for example on social posts.
 
 ---
 

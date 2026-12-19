@@ -99,6 +99,11 @@ async function getActiveTab() {
 // Fetch an arbitrary resource (robots.txt, llms.txt, sitemap, the page itself)
 // from the worker — host_permissions bypass CORS so we can read status, headers
 // and body. Used by the AI and Tech tabs. 15s timeout; never throws.
+// Size of the response body in bytes (UTF-8), for the 2 MB HTML check.
+function byteLength(str) {
+  try { return new TextEncoder().encode(str).length; } catch (e) { return str ? str.length : 0; }
+}
+
 async function fetchResource(url, method, extra) {
   var controller = new AbortController();
   var t = setTimeout(function () { controller.abort(); }, 15000);
@@ -116,7 +121,10 @@ async function fetchResource(url, method, extra) {
     return {
       ok: resp.ok, status: resp.status, headers: headers,
       finalUrl: resp.url || url, redirected: !!resp.redirected,
-      body: body.length > 600000 ? body.slice(0, 600000) : body
+      // Keep enough to cover Googlebot's 2 MB window; flag anything cut off.
+      body: body.length > 3000000 ? body.slice(0, 3000000) : body,
+      truncated: body.length > 3000000,
+      bytes: byteLength(body)
     };
   } catch (e) {
     clearTimeout(t);
