@@ -1,205 +1,131 @@
-# Chrome Web Store — Submission Guide (copy-paste ready)
+# Chrome Web Store: submission guide (v3.1.0, copy-paste ready)
 
-Everything you need to fill in the Developer Dashboard. Sections match the
-dashboard sidebar: **Package · Store listing · Privacy · Distribution · Test
-instructions**.
+Everything to paste into the Chrome Web Store developer dashboard, in dashboard order.
+Dashboard: https://chrome.google.com/webstore/devconsole → SEO Sidekick.
 
-> One-time setup: register a Chrome Web Store developer account
-> (https://chrome.google.com/webstore/devconsole) — a **US$5 one-time fee**.
+## 1. Package
+Click **Package → Upload new package** and choose the packaged zip (manifest.json at the zip root; build it with the command at the end of this file).
+- Version 3.1.0 (the store needs it higher than the live version; it is).
+- No new permissions compared with 3.0, so you won't get a permission warning.
 
----
+## 2. Store listing
 
-## Package
+**Name:** keep as is (it comes from the package: "SEO Sidekick — Free On-Page & AI SEO Toolkit").
 
-Upload **`seo-sidekick.zip`** (the packaged extension — `manifest.json` is at the
-zip root). No build step; it's ready as-is.
-
----
-
-## Store listing
-
-**Name**
+**Summary** (129 of 132 characters)
 ```
-SEO Sidekick — On-Page & AI SEO Toolkit
+Free, private page audit in a side panel: a score, top fixes with code, crawler and AI search checks, Core Web Vitals and schema.
 ```
 
-**Summary** (132 chars max)
+**Description**
 ```
-Free, no account. On-page audit, AI/GEO readiness, broken links, indexability, hreflang, schema & snippet preview — in a side panel.
-```
+SEO Sidekick checks the page you are on and tells you what to fix first, with the code to fix it. It opens in Chrome's side panel, so the site stays in view. No account, no sign-up, no data collected.
 
-**Category:** `Developer Tools`
-**Language:** `English`
+Four views, each fits on one screen:
 
-**Description** (paste as-is)
-```
-SEO Sidekick is a free, private, on-page SEO toolkit that opens as a docked side
-panel — so the page stays visible right next to your analysis. No account, no
-sign-up, no analytics. Everything runs locally in your browser.
+Overview
+A score out of 100 across crawling, on-page, speed and AI search, with every issue sorted by impact. Open an issue to see what is wrong, why it matters, the current and recommended value, and code you can copy. Mark fixes done or ignore them, and see what changed since your last check.
 
-Seven tools in one panel:
+Audit
+Search snippet preview with pixel widths, titles and meta descriptions, headings, images and links, structured data with corrected JSON-LD, hreflang, and a link highlighter.
 
-• Broken Link Checker — scans the links on the page and reports real HTTP status
-  (external links included), redirects, and CSV export.
+Crawl
+Indexability (status code, robots rules, canonical, sitemap), Core Web Vitals measured live, server HTML compared with the page after JavaScript runs, content hidden behind buttons and tabs, and whether crawlers get the same page as a normal visitor.
 
-• On-Page Analyzer — title, meta description, a full heading outline, link and
-  image inventories (with export), canonical/robots/viewport, Open Graph and
-  Twitter tags, and a main-content word count that ignores nav/header/footer so
-  the number reflects the actual article. Structured-data validation (JSON-LD,
-  Microdata, RDFa) with per-block JSON download.
+AI search
+Whether the page can appear in AI answers, which companies your robots.txt lets in to search, fetch or train, and content changes that make your content easier to quote.
 
-• AI / GEO Readiness — the tool built for AI search. Audits which AI crawlers are
-  allowed or blocked in robots.txt (GPTBot, ClaudeBot, PerplexityBot,
-  Google-Extended, CCBot and more), checks for llms.txt, scores how "quotable"
-  your page is for AI answers, and shows keyword density and readability.
+Also included
+• Site audit: check up to 500 pages from a sitemap or a URL list, and export to CSV.
+• Share: a client report (PDF or HTML), a plain-language email, or developer tickets with acceptance criteria.
+• Kept up to date with Google's current rules, including retired rich results such as FAQ.
+• Optional writing help from the language model built into Chrome, which runs on your device.
 
-• Technical & Indexability — a clear "Will Google index this?" verdict combining
-  the X-Robots-Tag response header, meta robots, canonical, and robots.txt, plus
-  a robots.txt and XML-sitemap check.
+Privacy
+Nothing is sent to the developer or to any other company. Checks go straight from your browser to the site you are auditing, and your history stays on your device.
 
-• Hreflang Validator — real ISO 639-1 language-code validation, self-reference,
-  duplicates, and return-tag reciprocity.
-
-• Dofollow / Nofollow Highlighter — outlines every link by follow status and
-  internal/external scope, with live counts.
-
-• Snippet Preview — pixel-accurate Google title/description widths with desktop
-  and mobile truncation points and a live preview card.
-
-Privacy first: SEO Sidekick collects no data. The only network requests are the
-checks you run (link/hreflang/robots/sitemap/header lookups), which go straight
-from your browser to the site you're analyzing. There is no backend.
-
-Built for SEO professionals who want a fast, private on-page + AI-search toolkit —
-for free.
+Built by BuildWithSiddesh: https://www.buildwithsiddesh.com/
 ```
 
-**Graphics** (files are in the `store/` folder + `icons/`)
+**Category:** Developer Tools · **Language:** English
 
-| Asset | Size | File | Required? |
-|---|---|---|---|
-| Store icon | 128×128 | `store/icon-128x128.png` | Yes |
-| Screenshot(s) | 1280×800 (or 640×400) | *you capture — see below* | **Yes, at least 1** |
-| Small promo tile | 440×280 | `store/promo-small-440x280.png` | Optional (recommended) |
-| Marquee promo | 1400×560 | `store/promo-marquee-1400x560.png` | Optional |
+**Screenshots:** delete all old ones, then upload these five, in this order:
+1. `store/screenshots/01-overview.jpg`
+2. `store/screenshots/02-fix-detail.jpg`
+3. `store/screenshots/07-ai-search.jpg`
+4. `store/screenshots/03-crawler-view.jpg`
+5. `store/screenshots/05-speed.jpg`
 
-**Screenshots (required, the store shows up to 5):** ready-made 1280×800 images
-are in `store/screenshots/`. Upload these five, in this order:
+**Small promo tile (440×280):** `store/promo-small-440x280.jpg` (unchanged; re-upload only if it is missing).
+**Marquee promo tile (1400×560):** replace it with `store/promo-marquee-1400x560.jpg` (new design).
 
-1. `01-overview.jpg` (score and top fixes)
-2. `02-fix-detail.jpg` (a fix with its code)
-3. `07-ai-search.jpg` (AI search readiness)
-4. `03-crawler-view.jpg` (crawler comparison)
-5. `05-speed.jpg` (Core Web Vitals)
+**Website:** https://www.buildwithsiddesh.com/
 
-The others (`04-site-audit`, `06-rendering`, `08-structured-data`,
-`09-client-handoff`) can replace any of these, for example on social posts.
+## 3. Privacy
 
----
-
-## Privacy tab
-
-**Single purpose** (paste)
+**Single purpose**
 ```
-SEO Sidekick is a single-purpose on-page SEO analysis tool. When the user opens
-it on a web page, it inspects that page (and the site's robots.txt and sitemap)
-and reports SEO diagnostics: broken links, on-page elements, structured data,
-AI-crawler readiness, indexability, hreflang, and a snippet preview.
+SEO Sidekick is a single-purpose SEO audit tool. When the user opens it on a web page, it inspects that page (and the site's robots.txt and sitemap) and reports what to fix and how: indexability, on-page elements, structured data, page speed, rendering, links, hreflang and readiness for AI search.
 ```
 
 **Permission justifications**
 
-- **activeTab**
-  ```
-  Used to read the current page the user is viewing when they open the panel, to
-  run the on-page analysis (title, meta, headings, links, images, structured
-  data, word count).
-  ```
-- **scripting**
-  ```
-  Used to inject the analysis scripts into the current page on demand to read its
-  DOM and to toggle the link highlighter. Nothing is injected until the user
-  opens the panel or runs a tool.
-  ```
-- **storage**
-  ```
-  Used only to remember the user's local UI preferences and the audit history of
-  pages they checked, on their own device. No data is transmitted.
-  ```
-- **declarativeNetRequestWithHostAccess**
-  ```
-  Used only when the user clicks "Compare crawler views": the extension fetches
-  the current page once as Googlebot, Bingbot and AI crawlers (GPTBot, ClaudeBot,
-  PerplexityBot) to show whether the site serves them a different response. A
-  temporary session rule sets the User-Agent on the extension's own request only
-  (tabId -1, initiator = this extension) and is removed right after. The user's
-  browsing traffic is never modified.
-  ```
-- **sidePanel**
-  ```
-  Used to display the extension's interface in Chrome's side panel.
-  ```
-- **Host permissions (all sites)**
-  ```
-  Required so the Broken Link Checker can fetch the page's link URLs to report
-  their HTTP status, and so the AI/GEO and Technical tabs can fetch the site's
-  robots.txt, llms.txt and XML sitemap and read the page's response headers.
-  These requests run only when the user triggers a check; nothing is fetched in
-  the background and no data is collected.
-  ```
+activeTab
+```
+Reads the page the user is viewing when they open the side panel, to run the audit (title, meta tags, headings, links, images, structured data and speed timings).
+```
 
-**Are you using remote code?** → **No** (all code is in the package).
+scripting
+```
+Injects the audit scripts into the current page on demand to read its DOM, measure Core Web Vitals and outline elements the user asks to highlight. Nothing is injected until the user opens the panel or runs a check.
+```
 
-**Data usage** — check that the extension:
-- does **not** collect or use any of the listed user-data types,
-- does **not** sell or transfer user data to third parties,
-- does **not** use data for purposes unrelated to the item's single purpose,
-- does **not** use data to determine creditworthiness / for lending.
+storage
+```
+Keeps the user's preferences, the audit history of pages they checked, and issues they marked as done or ignored, on their own device only. Nothing is transmitted.
+```
 
-**Privacy policy URL** (required because of broad host access) — after you push
-this repo, use:
+sidePanel
+```
+Shows the extension's interface in Chrome's side panel so the page stays visible next to the audit.
+```
+
+declarativeNetRequestWithHostAccess
+```
+Used only when the user runs the crawler comparison: the extension fetches the current page once with a search or AI crawler's User-Agent to show whether the site serves crawlers a different response. A temporary session rule changes the User-Agent of the extension's own request only and is removed straight after. The user's browsing traffic is never modified.
+```
+
+Host permissions (all sites)
+```
+Needed to fetch the audited page's server HTML and response headers, the site's robots.txt, llms.txt and XML sitemap, canonical and hreflang targets, and link URLs for the link check. Browsers block these cross-site reads otherwise. Requests happen only while the user audits a page; nothing is fetched in the background and no data is collected.
+```
+
+**Are you using remote code?** No.
+
+**Data usage:** tick none of the data types. Then tick all three statements:
+- I do not sell or transfer user data to third parties, outside of the approved use cases.
+- I do not use or transfer user data for purposes that are unrelated to my item's single purpose.
+- I do not use or transfer user data to determine creditworthiness or for lending purposes.
+
+**Privacy policy URL**
 ```
 https://github.com/bobadesiddesh1-cmyk/seo-sidekick/blob/main/PRIVACY.md
 ```
 
----
-
-## Distribution tab
-
-- **Visibility:** Public (or Unlisted if you want a link-only launch first).
-- **Regions:** All regions.
-- **Pricing:** Free.
-
----
-
-## Test instructions (Access tab)
-
+## 4. Test instructions (if asked)
 ```
-No account or login is required.
-
-1. Load the extension and open any normal website (e.g. a blog article, or
-   https://example.com).
-2. Click the SEO Sidekick toolbar icon — a side panel opens on the right and the
-   On-Page tab analyzes the page automatically.
-3. Open the AI/GEO and Tech tabs — each runs automatically and fetches the site's
-   robots.txt / sitemap.
-4. Open the Links tab and click "Scan this page for broken links".
-
-No credentials, servers, or external accounts are involved.
+No login or account is needed. Open any public website, then click the SEO Sidekick toolbar icon to open the side panel. The Overview audit runs automatically. Click "Run full audit" to also run the link check and crawler comparison. The other views (Audit, Crawl, AI search) open their sections on click.
 ```
 
----
+## 5. Submit
+Click **Submit for review**. Reviews usually take a few days. Leave "Publish automatically after review" on if you want it live as soon as it passes.
 
-## Pre-submit checklist
+## Building the package
+```
+zip -rq seo-sidekick.zip manifest.json background.js icons/icon16.png icons/icon32.png icons/icon48.png icons/icon128.png icons/bws.svg content inject popup shared report bulk -x '*.DS_Store'
+```
 
-- [ ] Developer account registered ($5 paid)
-- [ ] `seo-sidekick.zip` uploaded under **Package**
-- [ ] Name, summary, description, category filled under **Store listing**
-- [ ] 128×128 icon + at least one 1280×800 screenshot uploaded
-- [ ] (Optional) 440×280 and 1400×560 promo tiles uploaded
-- [ ] Single purpose + all permission justifications filled under **Privacy**
-- [ ] Data-usage disclosures set to "does not collect" and certified
-- [ ] Privacy policy URL added
-- [ ] Test instructions added
-- [ ] Visibility + regions + free pricing set under **Distribution**
-- [ ] Submit for review
+## Listing rules to keep in mind
+- Keep any single keyword under 5 uses in the description, and name only a few brands.
+- Don't list crawler or bot names in the description or screenshot captions: a list like that got v2.0.1 rejected for keyword spam.
+- From January 2027 the store needs a privacy policy URL on every update; it is set above.
