@@ -1,23 +1,25 @@
-# Chrome Web Store: submission guide (v3.1.0, copy-paste ready)
+# Chrome Web Store: submission guide (v3.2.0, copy-paste ready)
 
 Everything to paste into the Chrome Web Store developer dashboard, in dashboard order.
 Dashboard: https://chrome.google.com/webstore/devconsole → SEO Sidekick.
 
+What's new in 3.2.0: the **core update impact report** (Search Console import, which parts of the site lost or gained clicks, likely causes, and a per-page card in the side panel).
+
 ## 1. Package
-Click **Package → Upload new package** and choose the packaged zip (manifest.json at the zip root; build it with the command at the end of this file).
-- Version 3.1.0 (the store needs it higher than the live version; it is).
-- No new permissions compared with 3.0, so you won't get a permission warning.
+Click **Package → Upload new package** and choose `UPLOAD-THIS-extension-package-v3.2.0.zip`.
+- Version 3.2.0 (higher than the live 3.1.0, as the store requires).
+- No new permissions, so there is no permission warning for users.
 
 ## 2. Store listing
 
-**Name:** keep as is (it comes from the package: "SEO Sidekick — Free On-Page & AI SEO Toolkit").
+**Name:** keep as is (it comes from the package).
 
-**Summary** (129 of 132 characters)
+**Summary** (131 of 132 characters)
 ```
-Free, private page audit in a side panel: a score, top fixes with code, crawler and AI search checks, Core Web Vitals and schema.
+Free, private SEO audit in a side panel: top fixes with code, crawler and AI search checks, Core Web Vitals and core update impact.
 ```
 
-**Description**
+**Description** (replace the whole text)
 ```
 SEO Sidekick checks the page you are on and tells you what to fix first, with the code to fix it. It opens in Chrome's side panel, so the site stays in view. No account, no sign-up, no data collected.
 
@@ -27,37 +29,39 @@ Overview
 A score out of 100 across crawling, on-page, speed and AI search, with every issue sorted by impact. Open an issue to see what is wrong, why it matters, the current and recommended value, and code you can copy. Mark fixes done or ignore them, and see what changed since your last check.
 
 Audit
-Search snippet preview with pixel widths, titles and meta descriptions, headings, images and links, structured data with corrected JSON-LD, hreflang, and a link highlighter.
+Snippet preview with pixel widths, titles and meta descriptions, headings, images and links, structured data with corrected JSON-LD, hreflang, and a link highlighter.
 
 Crawl
 Indexability (status code, robots rules, canonical, sitemap), Core Web Vitals measured live, server HTML compared with the page after JavaScript runs, content hidden behind buttons and tabs, and whether crawlers get the same page as a normal visitor.
 
 AI search
-Whether the page can appear in AI answers, which companies your robots.txt lets in to search, fetch or train, and content changes that make your content easier to quote.
+Whether it can appear in AI answers, which companies your robots.txt lets in to search, fetch or train, and content changes that make your content easier to quote.
 
 Also included
-• Site audit: check up to 500 pages from a sitemap or a URL list, and export to CSV.
+• Core update impact (new): add your Search Console export to see which parts of your site lost or gained clicks after a Google core update, and what the losers have in common compared with the winners.
+• Site audit: check up to 500 URLs from a sitemap or a list, and export to CSV.
 • Share: a client report (PDF or HTML), a plain-language email, or developer tickets with acceptance criteria.
 • Kept up to date with Google's current rules, including retired rich results such as FAQ.
 • Optional writing help from the language model built into Chrome, which runs on your device.
 
 Privacy
-Nothing is sent to the developer or to any other company. Checks go straight from your browser to the site you are auditing, and your history stays on your device.
+Nothing is sent to the developer or to any other company. Checks go straight from your browser to the site you are auditing. Your history and any file you import stay on your device.
 
 Built by BuildWithSiddesh: https://www.buildwithsiddesh.com/
 ```
 
 **Category:** Developer Tools · **Language:** English
 
-**Screenshots:** delete all old ones, then upload these five, in this order:
+**Screenshots:** delete the current five, then upload these five, in this order:
 1. `store/screenshots/01-overview.jpg`
-2. `store/screenshots/02-fix-detail.jpg`
-3. `store/screenshots/07-ai-search.jpg`
-4. `store/screenshots/03-crawler-view.jpg`
-5. `store/screenshots/05-speed.jpg`
+2. `store/screenshots/10-core-update.jpg` (new)
+3. `store/screenshots/02-fix-detail.jpg`
+4. `store/screenshots/07-ai-search.jpg`
+5. `store/screenshots/03-crawler-view.jpg`
 
-**Small promo tile (440×280):** `store/promo-small-440x280.jpg` (unchanged; re-upload only if it is missing).
-**Marquee promo tile (1400×560):** replace it with `store/promo-marquee-1400x560.jpg` (new design).
+The other screenshots in the folder (speed, site audit, rendering, structured data, client handoff) are spares if you want to swap one in.
+
+**Small promo tile (440×280)** and **Marquee promo tile (1400×560):** unchanged. Re-upload from `store/` only if missing.
 
 **Website:** https://www.buildwithsiddesh.com/
 
@@ -82,7 +86,7 @@ Injects the audit scripts into the current page on demand to read its DOM, measu
 
 storage
 ```
-Keeps the user's preferences, the audit history of pages they checked, and issues they marked as done or ignored, on their own device only. Nothing is transmitted.
+Keeps the user's preferences, the audit history of pages they checked, issues they marked as done or ignored, and any Search Console export they import for the core update report, on their own device only. Nothing is transmitted.
 ```
 
 sidePanel
@@ -97,7 +101,7 @@ Used only when the user runs the crawler comparison: the extension fetches the c
 
 Host permissions (all sites)
 ```
-Needed to fetch the audited page's server HTML and response headers, the site's robots.txt, llms.txt and XML sitemap, canonical and hreflang targets, and link URLs for the link check. Browsers block these cross-site reads otherwise. Requests happen only while the user audits a page; nothing is fetched in the background and no data is collected.
+Needed to fetch the audited page's server HTML and response headers, the site's robots.txt, llms.txt and XML sitemap, canonical and hreflang targets, link URLs for the link check, and, in the core update report, the user's own pages listed in the Search Console export they import. Browsers block these cross-site reads otherwise. Requests happen only while the user audits a page; nothing is fetched in the background and no data is collected.
 ```
 
 **Are you using remote code?** No.
@@ -112,9 +116,11 @@ Needed to fetch the audited page's server HTML and response headers, the site's 
 https://github.com/bobadesiddesh1-cmyk/seo-sidekick/blob/main/PRIVACY.md
 ```
 
+Two answers changed since 3.1: **storage** and **Host permissions** now mention the Search Console import. Data usage stays "none": the imported file is read and kept on the user's device, and nothing is collected.
+
 ## 4. Test instructions (if asked)
 ```
-No login or account is needed. Open any public website, then click the SEO Sidekick toolbar icon to open the side panel. The Overview audit runs automatically. Click "Run full audit" to also run the link check and crawler comparison. The other views (Audit, Crawl, AI search) open their sections on click.
+No login or account is needed. Open any public website, then click the SEO Sidekick toolbar icon to open the side panel. The Overview audit runs automatically. Click "Run full audit" to also run the link check and crawler comparison. The other views (Audit, Crawl, AI search) open their sections on click. The new "Core update impact" view (from the ⋯ menu) reads a Performance export the user downloads from their own Google Search Console; the file is processed locally and never uploaded.
 ```
 
 ## 5. Submit
