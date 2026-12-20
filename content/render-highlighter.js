@@ -148,7 +148,7 @@
       '.d{width:12px;height:12px;border-radius:3px;flex:0 0 auto;}' +
       '.c{border:2px solid #dc2626;background:rgba(220,38,38,.12)}.s{border:1.5px dashed #16a34a}' +
       '.n{font-size:11px;color:#5b6473;margin-top:8px;}' +
-      '.k{margin-top:10px;width:100%;cursor:pointer;border:1px solid #cfd5df;background:#fff;border-radius:8px;padding:6px;font:600 12px Arial,sans-serif;color:#0d9488;}' +
+      '.k{margin-top:10px;width:100%;cursor:pointer;border:1px solid #cfd5df;background:#fff;border-radius:8px;padding:6px;font:600 12px Arial,sans-serif;color:#1f47c4;}' +
       '</style>' +
       '<div class="b"><div class="h"><span>SEO Sidekick · Rendering</span><button class="x" title="Close">×</button></div>' +
       '<div class="r"><span class="d c"></span><b>' + state.csr + '</b>&nbsp;block' + (state.csr === 1 ? '' : 's') + ' only appear after JavaScript</div>' +

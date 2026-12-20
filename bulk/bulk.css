@@ -1,7 +1,7 @@
 /* bulk/bulk.css — site audit page (builds on popup/popup.css tokens + components). */
 .bulk [hidden] { display: none !important; }
 body.bulk { max-width: 1100px; background: var(--bg); }
-.bk-head { padding: 18px 28px 14px; background: linear-gradient(120deg, #0d9488, #0891b2); color: #fff; }
+.bk-head { padding: 18px 28px 14px; background: linear-gradient(120deg, #0a2566, #1b3f94); color: #fff; }
 .bk-brand { display: flex; align-items: center; gap: 12px; }
 .bk-brand img { border-radius: 8px; background: rgba(255,255,255,.15); padding: 3px; }
 .bk-brand b { display: block; font-size: 18px; letter-spacing: -.01em; }
@@ -10,15 +10,15 @@ body.bulk { max-width: 1100px; background: var(--bg); }
 .bk-card { border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; margin-bottom: 16px; background: var(--bg-elev); }
 .bk-seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 10px; overflow: hidden; margin-bottom: 14px; }
 .bk-seg-b { font: inherit; font-size: 12.5px; font-weight: 700; padding: 7px 14px; border: 0; background: transparent; color: var(--fg-soft); cursor: pointer; }
-.bk-seg-b.on { background: var(--accent); color: #fff; }
+.bk-seg-b.on { background: var(--accent); color: var(--accent-fg); }
 .bk-mode .input { width: 100%; box-sizing: border-box; }
 .bk-hint { font-size: 11.5px; color: var(--fg-soft); margin: 6px 0 0; }
 .bk-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
 .bk-max { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--fg-soft); }
 .bk-max .input { width: auto; padding: 5px 8px; }
 .bk-sp { flex: 1; }
-.bk-primary { background: var(--accent); border-color: var(--accent); color: #fff; padding: 8px 18px; font-size: 13px; }
-.bk-primary:hover { color: #fff; filter: brightness(1.06); }
+.bk-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); padding: 8px 18px; font-size: 13px; }
+.bk-primary:hover { color: var(--accent-fg); filter: brightness(1.06); }
 .bk-progress { height: 8px; border-radius: 6px; background: var(--chip-bg); overflow: hidden; margin-top: 10px; }
 .bk-progress-fill { height: 100%; width: 0; background: var(--accent); transition: width .25s ease; }
 #bk-status:empty { display: none; }
@@ -69,7 +69,7 @@ body.bulk { max-width: 1100px; background: var(--bg); }
 .bk-brand > div:first-of-type { flex: 1; min-width: 0; }
 .bk-views { display: flex; gap: 4px; background: rgba(255,255,255,.14); border-radius: 10px; padding: 3px; flex-shrink: 0; }
 .bk-view { font: inherit; font-size: 12.5px; font-weight: 700; border: 0; border-radius: 8px; padding: 7px 12px; background: transparent; color: #fff; cursor: pointer; }
-.bk-view.on { background: #fff; color: #0f766e; }
+.bk-view.on { background: #dfe9ff; color: #0a2566; }
 .bk-view:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 /* ---- core update impact: import ---- */
@@ -79,7 +79,7 @@ body.bulk { max-width: 1100px; background: var(--bg); }
 .im-steps .bk-card { margin: 0; }
 .im-step-h { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
 .im-step-h b { font-size: 14px; }
-.im-num { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 12px; font-weight: 800; display: grid; place-items: center; }
+.im-num { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--accent-fg); font-size: 12px; font-weight: 800; display: grid; place-items: center; }
 .im-upd { display: flex; flex-direction: column; gap: 6px; }
 .im-opt { display: flex; gap: 10px; align-items: flex-start; padding: 9px 10px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
 .im-opt.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent); }
@@ -129,7 +129,7 @@ body.bulk { max-width: 1100px; background: var(--bg); }
 .im-two + .bk-card { margin-top: 16px; }
 .im-seg { margin-left: auto; display: inline-flex; border: 1px solid var(--border-strong); border-radius: 8px; overflow: hidden; }
 .im-seg button { font: inherit; font-size: 11.5px; font-weight: 700; padding: 4px 10px; border: 0; background: transparent; color: var(--fg-soft); cursor: pointer; }
-.im-seg button.on { background: var(--accent); color: #fff; }
+.im-seg button.on { background: var(--accent); color: var(--accent-fg); }
 .im-scroll { overflow-x: auto; }
 .im-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; table-layout: fixed; min-width: 520px; }
 .im-tbl th { text-align: left; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--fg-soft); padding: 6px 8px; border-bottom: 1px solid var(--border); }

@@ -1,13 +1,15 @@
-# Chrome Web Store: submission guide (v3.2.0, copy-paste ready)
+# Chrome Web Store: submission guide (v3.2.1, copy-paste ready)
 
 Everything to paste into the Chrome Web Store developer dashboard, in dashboard order.
 Dashboard: https://chrome.google.com/webstore/devconsole → SEO Sidekick.
 
-What's new in 3.2.0: the **core update impact report** (Search Console import, which parts of the site lost or gained clicks, likely causes, and a per-page card in the side panel).
+What's new in 3.2: the **core update impact report** (Search Console import, which parts of the site lost or gained clicks, likely causes, and a per-page card in the side panel).
+
+What's new in 3.2.1: a new icon and new colours (navy, pale blue and cyan) to match the BuildWithSiddesh website. No change to features or permissions.
 
 ## 1. Package
-Click **Package → Upload new package** and choose `UPLOAD-THIS-extension-package-v3.2.0.zip`.
-- Version 3.2.0 (higher than the live 3.1.0, as the store requires).
+Click **Package → Upload new package** and choose `UPLOAD-THIS-extension-package-v3.2.1.zip`.
+- Version 3.2.1 (higher than 3.2.0 and 3.1.0, as the store requires). If 3.2.0 is still in review, cancel that submission first, then upload 3.2.1.
 - No new permissions, so there is no permission warning for users.
 
 ## 2. Store listing
@@ -52,7 +54,7 @@ Built by BuildWithSiddesh: https://www.buildwithsiddesh.com/
 
 **Category:** Developer Tools · **Language:** English
 
-**Screenshots:** delete the current five, then upload these five, in this order:
+**Screenshots:** delete the current five, then upload these five, in this order (all redone in the new navy style):
 1. `store/screenshots/01-overview.jpg`
 2. `store/screenshots/10-core-update.jpg` (new)
 3. `store/screenshots/02-fix-detail.jpg`
@@ -61,7 +63,9 @@ Built by BuildWithSiddesh: https://www.buildwithsiddesh.com/
 
 The other screenshots in the folder (speed, site audit, rendering, structured data, client handoff) are spares if you want to swap one in.
 
-**Small promo tile (440×280)** and **Marquee promo tile (1400×560):** unchanged. Re-upload from `store/` only if missing.
+**Store icon (128×128):** upload `store/icon-128x128.png` (new icon).
+
+**Small promo tile (440×280)** and **Marquee promo tile (1400×560):** upload the new `store/promo-small-440x280.jpg` and `store/promo-marquee-1400x560.jpg`.
 
 **Website:** https://www.buildwithsiddesh.com/
 

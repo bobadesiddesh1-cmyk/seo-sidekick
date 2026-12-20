@@ -151,7 +151,7 @@
         'background:' + bg + ';color:' + fg + ';border:1px solid ' + border + ';' +
         'border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.25);width:222px;overflow:hidden;}' +
         '.hd{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;' +
-        'cursor:move;background:linear-gradient(90deg,#0d9488,#0891b2);color:#fff;font-weight:600;user-select:none;}' +
+        'cursor:move;background:linear-gradient(90deg,#0a2566,#1b3f94);color:#fff;font-weight:600;user-select:none;}' +
         '.hd span{font-size:12px;}' +
         '.x{cursor:pointer;font-size:15px;line-height:1;padding:0 2px;opacity:.9;}' +
         '.x:hover{opacity:1;}' +
