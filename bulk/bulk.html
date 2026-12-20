@@ -13,13 +13,19 @@
     <div class="bk-brand">
       <img src="../icons/icon48.png" alt="" width="30" height="30">
       <div>
-        <b>Site audit</b>
-        <small>Check up to 500 pages from a sitemap or a URL list — the server HTML, as crawlers see it.</small>
+        <b id="bk-title">Site audit</b>
+        <small id="bk-sub">Check up to 500 pages from a sitemap or a URL list — the server HTML, as crawlers see it.</small>
       </div>
+      <nav class="bk-views" role="tablist" aria-label="Views">
+        <button class="bk-view on" data-view="audit" role="tab" aria-selected="true" type="button">Site audit</button>
+        <button class="bk-view" data-view="impact" role="tab" aria-selected="false" type="button">Core update impact</button>
+      </nav>
     </div>
   </header>
 
-  <main class="bk-main">
+  <main class="bk-main" id="view-impact" hidden></main>
+
+  <main class="bk-main" id="view-audit">
     <section class="bk-card" id="bk-input">
       <div class="bk-seg" role="tablist">
         <button class="bk-seg-b on" data-mode="sitemap" role="tab" aria-selected="true" type="button">From sitemap</button>
@@ -60,6 +66,9 @@
   <script src="../shared/csv.js"></script>
   <script src="../inject/render-extract.js"></script>
   <script src="../shared/seo-intel.js"></script>
+  <script src="../shared/gsc-import.js"></script>
+  <script src="../shared/impact.js"></script>
   <script src="bulk.js"></script>
+  <script src="impact.js"></script>
 </body>
 </html>
