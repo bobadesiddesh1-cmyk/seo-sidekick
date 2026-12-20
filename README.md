@@ -16,6 +16,8 @@ telemetry, no remote config, no sign-in.
 
 ## What's new in v3.2: core update impact report
 
+**v3.2.1:** new icon and colours (navy, pale blue and cyan) to match [buildwithsiddesh.com](https://www.buildwithsiddesh.com/). Features are unchanged.
+
 See which parts of your site a Google core update hit, using your own Search Console data. Open it from the ⋯ menu (**Core update impact**) or the new tab on the Site audit page.
 
 1. **Pick the update** (March, May, November or December 2026, or custom dates). SEO Sidekick works out two windows of the same length: after starts the day after the update began (its first day is partial) and runs to the latest Search Console data, up to 28 days; before is the same number of days ending the day before the update. It warns when the update is still rolling out, when the data window is short, or when the before window overlaps an earlier update.

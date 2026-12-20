@@ -200,7 +200,7 @@
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
   var REPORT_CSS =
-    ':root{--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--acc:#0d9488;--fg:#12303a;--soft:#5b6473;--bd:#e2e6ec}' +
+    ':root{--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--acc:#1f47c4;--fg:#0f1a33;--soft:#5b6473;--bd:#e2e6ec}' +
     '*{box-sizing:border-box}body{margin:0;font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--fg);background:#fff}' +
     '.wrap{max-width:860px;margin:0 auto;padding:36px 28px 48px}' +
     '.hd{border-bottom:3px solid var(--acc);padding-bottom:16px;margin-bottom:22px}' +
