@@ -1,6 +1,6 @@
 # Privacy Policy — SEO Sidekick
 
-_Last updated: 19 December 2026 (applies to version 3.1 and later)_
+_Last updated: 20 December 2026 (applies to version 3.2 and later)_
 
 **SEO Sidekick does not collect, store, transmit, or sell any personal data.**
 There are no accounts, no analytics, no telemetry, no ads and no tracking of any
@@ -23,7 +23,14 @@ your computer and are not shared with the developer or anyone else:
 - the audit history of pages you have checked (scores and issue lists), so the
   Overview can show what changed since last time;
 - issues you mark as **Done** or **Ignore**, kept per website;
-- your bulk audit lists and results.
+- your bulk audit lists and results;
+- Search Console data you import for the core update report: page addresses
+  with their clicks, impressions and positions, and the checks run on the pages
+  that moved most (kept for your last 5 sites).
+
+Search Console files you add are read inside the extension's own page. They
+are never uploaded anywhere, and the extension does not connect to your Search
+Console account. You can delete an imported report with **Remove this data**.
 
 Removing the extension deletes all of it. You can also clear history for a page
 from the History view.
@@ -41,7 +48,9 @@ developer or to any other company:
 - the links on the page, when you run the link check or the full audit;
 - the current page fetched with a search or AI crawler's user agent, when you
   run the crawler check or the full audit;
-- the URLs you enter yourself, when you run a bulk audit.
+- the URLs you enter yourself, when you run a bulk audit;
+- up to 100 pages from a Search Console report you import (the ones whose
+  clicks moved most), to check what the losing pages have in common.
 
 Nothing from these requests is logged, stored remotely or sent anywhere else.
 

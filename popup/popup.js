@@ -289,10 +289,12 @@
       closeMenu();
       var a = act.getAttribute('data-act');
       if (a === 'rerun' && window.SEO_OVERVIEW) { activate('overview'); window.SEO_OVERVIEW.run(true); }
-      if (a === 'bulk') {
-        var site = '';
+      if (a === 'bulk' || a === 'impact') {
+        var site = '', q = [];
         try { site = new URL(ctx.activeTab.url).origin; } catch (err) {}
-        try { chrome.tabs.create({ url: chrome.runtime.getURL('bulk/bulk.html' + (/^https?:/.test(site) ? '?site=' + encodeURIComponent(site) : '')) }); } catch (err) {}
+        if (a === 'impact') q.push('view=impact');
+        if (/^https?:/.test(site)) q.push('site=' + encodeURIComponent(site));
+        try { chrome.tabs.create({ url: chrome.runtime.getURL('bulk/bulk.html' + (q.length ? '?' + q.join('&') : '')) }); } catch (err) {}
       }
     });
   }

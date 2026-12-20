@@ -14,6 +14,18 @@ telemetry, no remote config, no sign-in.
 
 ---
 
+## What's new in v3.2: core update impact report
+
+See which parts of your site a Google core update hit, using your own Search Console data. Open it from the ⋯ menu (**Core update impact**) or the new tab on the Site audit page.
+
+1. **Pick the update** (March, May, November or December 2026, or custom dates). SEO Sidekick works out two windows of the same length: after starts the day after the update began (its first day is partial) and runs to the latest Search Console data, up to 28 days; before is the same number of days ending the day before the update. It warns when the update is still rolling out, when the data window is short, or when the before window overlaps an earlier update.
+2. **Export from Search Console**: Performance → Date → Compare → Custom with the dates shown, then Export → Download CSV. Drop in the ZIP, its Pages.csv, or two single-period exports.
+3. **The report**: clicks, impressions, average position and pages lost, gained or steady (a change of 25% or more, among pages with at least 10 clicks); the folders or page types that moved; and the pages that lost or gained most.
+4. **What the losing pages share**: the 50 pages that lost most and the 50 that gained most are fetched and checked (server HTML, like the Site audit). A trait counts as a *likely cause* only when it is much more common on the losers (at least 20% of them, 15 points more and nearly twice as often as on the winners). Something just as common on pages that gained is marked *unlikely*. Losing pages that now error, redirect or are noindex are listed separately as technical drops.
+5. **In the side panel**, a page that lost or gained shows its before and after numbers on Overview, with the likely reasons found on it.
+
+The file is read in the browser and the result is kept in `chrome.storage.local` (last 5 sites); **Remove this data** deletes it.
+
 ## What's new in v3.1: up-to-date Google rules
 
 - **FAQ rich results**: Google stopped showing them for all sites on 7 May 2026. FAQ markup is now reported as valid but with no rich result, and FAQ fixes are low priority.
@@ -315,7 +327,7 @@ seo-sidekick/
 │   ├── render-highlighter.js     Render tab — outlines JS-only content on the live page
 │   └── click-scan.js             Render tab — content behind clicks
 ├── report/                       printable client report page
-├── bulk/                         site audit page (sitemap / URL list)
+├── bulk/                         site audit page (sitemap / URL list) + core update impact view
 ├── inject/
 │   ├── link-checker.js           Module 1 — self-contained injected function
 │   ├── hreflang-checker.js       Module 2 — self-contained injected function
@@ -333,7 +345,9 @@ seo-sidekick/
 │   ├── reco-rules.js / recos.js  recommendation engine (rules + renderer)
 │   ├── history.js                before/after audit history per URL
 │   ├── handoff.js                client report, client email, dev tickets
-│   └── botview.js                crawler view (Googlebot & AI bots vs browser)
+│   ├── botview.js                crawler view (Googlebot & AI bots vs browser)
+│   ├── gsc-import.js             reads Search Console exports (ZIP / CSV) on-device
+│   └── impact.js                 core update analysis + per-page lookup for the panel
 ├── icons/                        16 / 32 / 48 / 128 PNGs
 ├── DECISIONS.md                  engineering decisions & defaults
 └── README.md

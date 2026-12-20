@@ -104,6 +104,8 @@
       rendered: ok(res[7]), rawMetrics: rawMetricsFrom(pageHttp, url), clicks: clicks,
       canonicalTarget: canonicalTarget, vitals: ok(res[8])
     };
+    state.impact = null;
+    try { if (window.SEO_IMPACT) state.impact = await window.SEO_IMPACT.lookup(url); } catch (e) {}
     await loadTriage();
     state.histSaved = false;
     await updateHistory(false);
@@ -639,6 +641,30 @@
     emit();
   }
 
+  // This page's numbers from an imported core update report (Site audit page).
+  function impactCard(ctx) {
+    var r = state.impact, el = ctx.el;
+    if (!r || (r.cls !== 'lost' && r.cls !== 'gained')) return null;
+    var lost = r.cls === 'lost';
+    var ch = r.c0 ? Math.round((r.c1 - r.c0) / r.c0 * 100) : 0;
+    var box = el('section', { class: 'ov-impact ' + r.cls });
+    box.appendChild(el('div', { class: 'ov-imp-h' }, [
+      el('b', { text: (r.update && r.update.label) || 'Core update' }),
+      el('span', { class: 'ov-imp-pill', text: lost ? 'Lost clicks' : 'Gained clicks' })
+    ]));
+    var nums = 'Clicks ' + r.c0.toLocaleString('en') + ' → ' + r.c1.toLocaleString('en') + (r.c0 ? ' (' + (ch > 0 ? '+' : '−') + Math.abs(ch) + '%)' : '');
+    if (r.p0 && r.p1) nums += ' · Position ' + r.p0.toFixed(1) + ' → ' + r.p1.toFixed(1);
+    box.appendChild(el('div', { class: 'ov-imp-n', text: nums }));
+    if (r.technical) box.appendChild(el('div', { class: 'ov-imp-why', text: 'When checked: ' + r.technical.toLowerCase() + '. That’s a technical drop, not the update.' }));
+    else if (lost && r.reasons.length) box.appendChild(el('div', { class: 'ov-imp-why', text: 'Likely reasons on this page: ' + r.reasons.join(', ') + '.' }));
+    var go = el('button', { class: 'ov-link', type: 'button', text: 'See the whole site →' });
+    go.addEventListener('click', function () {
+      try { chrome.tabs.create({ url: chrome.runtime.getURL('bulk/bulk.html?view=impact&site=' + encodeURIComponent(r.site || '')) }); } catch (e) {}
+    });
+    box.appendChild(go);
+    return box;
+  }
+
   function renderList(ctx, wrap, recos, open) {
     var el = ctx.el, sc = scores(open);
     // Score + category bars.
@@ -662,6 +688,8 @@
     how.addEventListener('click', function () { state.view = 'how'; render(ctx); });
     cats.appendChild(how);
     top.appendChild(cats);
+    var imp = impactCard(ctx);
+    if (imp) wrap.appendChild(imp);
     wrap.appendChild(top);
     if (state.view === 'how') {
       wrap.appendChild(el('div', { class: 'ov-how' }, [

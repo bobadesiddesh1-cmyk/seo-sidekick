@@ -125,7 +125,7 @@
   }
 
   // ---- page audit ----------------------------------------------------------
-  function auditPage(url, r, fromSitemap) {
+  function auditPage(url, r, fromSitemap, opts) {
     var p = { url: url, status: r ? r.status : 0, finalUrl: r ? r.finalUrl : url, redirected: !!(r && r.redirected),
               issues: [], title: '', words: 0 };
     function add(sev, title, detail) { p.issues.push({ sev: sev, title: title, detail: detail || '' }); }
@@ -199,6 +199,8 @@
       if (!doc.documentElement.getAttribute('lang')) add('low', 'Missing lang attribute');
       if (!doc.querySelector('meta[name="viewport"]')) add('med', 'Missing viewport meta tag', 'Needed for mobile-first indexing.');
     } catch (e) {}
+    // Page traits for the core update report (compared across losers and winners).
+    if (opts && opts.signals && window.SEO_IMPACT) p.sig = window.SEO_IMPACT.signals(doc, m, p, opts.updateStart);
     return finish(p);
   }
   var W = { high: 15, med: 6, low: 2 };
@@ -462,5 +464,5 @@
     restore(site);
   });
 
-  window.__SEO_bulk = { auditPage: auditPage, siteChecks: siteChecks, listUrls: listUrls };
+  window.__SEO_bulk = { auditPage: auditPage, siteChecks: siteChecks, listUrls: listUrls, fetchText: fetchText, el: el, btn: btn };
 })();
