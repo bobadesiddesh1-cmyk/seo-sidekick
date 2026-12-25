@@ -109,6 +109,10 @@
     await loadTriage();
     state.histSaved = false;
     await updateHistory(false);
+    state.nudge = false;
+    try {
+      if (window.SEO_NUDGE) { await window.SEO_NUDGE.countAudit(); state.nudge = await window.SEO_NUDGE.shouldShow(); }
+    } catch (e) { /* the rating card is optional; never break the audit */ }
     render(ctx);
   }
 
@@ -665,6 +669,28 @@
     return box;
   }
 
+  // One-time rating card (shared/nudge.js). Either button retires it for good.
+  function nudgeCard(ctx) {
+    var el = ctx.el, N = window.SEO_NUDGE;
+    var box = el('section', { class: 'ov-nudge', 'aria-label': 'Rate SEO Sidekick' });
+    box.appendChild(el('b', { text: 'Is SEO Sidekick useful?' }));
+    box.appendChild(el('p', { text: 'A rating on the Chrome Web Store helps other SEOs find it. It takes about 30 seconds.' }));
+    var rate = el('button', { type: 'button', class: 'ov-btn primary', text: 'Rate it' });
+    var later = el('button', { type: 'button', class: 'ov-btn', text: 'Not now' });
+    function close(how) {
+      state.nudge = false;
+      try { N.done(how); } catch (e) {}
+      render(ctx);
+    }
+    rate.addEventListener('click', function () {
+      try { chrome.tabs.create({ url: N.REVIEWS_URL }); } catch (e) { try { window.open(N.REVIEWS_URL, '_blank', 'noopener'); } catch (e2) {} }
+      close('rated');
+    });
+    later.addEventListener('click', function () { close('later'); });
+    box.appendChild(el('div', { class: 'ov-nudge-row' }, [rate, later]));
+    return box;
+  }
+
   function renderList(ctx, wrap, recos, open) {
     var el = ctx.el, sc = scores(open);
     // Score + category bars.
@@ -708,6 +734,7 @@
     } else hl.textContent = state.histBaseline ? 'New baseline saved after the rules update' : 'First check of this page saved · re-check after fixing';
     hl.addEventListener('click', function () { state.view = 'history'; render(ctx); });
     wrap.appendChild(hl);
+    if (state.nudge) wrap.appendChild(nudgeCard(ctx));
 
     // Filters.
     var counts = { high: 0, med: 0, low: 0, done: 0, ignored: 0 };
