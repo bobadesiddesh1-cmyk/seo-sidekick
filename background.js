@@ -40,6 +40,27 @@ function enableSidePanel() {
 }
 enableSidePanel();
 try { chrome.runtime.onInstalled.addListener(enableSidePanel); } catch (e) {}
+
+// First install only (not updates): open the welcome page once.
+try {
+  chrome.runtime.onInstalled.addListener(function (details) {
+    if (details && details.reason === 'install') {
+      try { chrome.tabs.create({ url: chrome.runtime.getURL('welcome/welcome.html') }); } catch (e) {}
+    }
+  });
+} catch (e) {}
+
+// When someone removes the extension, Chrome opens this one-question page
+// ("what made you remove it?"). Chrome itself opens it; the extension sends
+// nothing. Only the version number is in the link. See PRIVACY.md.
+function setUninstallPage() {
+  try {
+    var v = chrome.runtime.getManifest().version;
+    chrome.runtime.setUninstallURL('https://www.buildwithsiddesh.com/extensions/seo-sidekick/uninstalled?v=' + encodeURIComponent(v),
+      function () { void chrome.runtime.lastError; });
+  } catch (e) {}
+}
+setUninstallPage();
 try { chrome.runtime.onStartup.addListener(enableSidePanel); } catch (e) {}
 // Fallback: if openPanelOnActionClick didn't take effect, an action click still
 // fires here (a user gesture) so we open the panel manually.

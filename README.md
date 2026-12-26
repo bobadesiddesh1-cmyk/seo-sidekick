@@ -14,6 +14,13 @@ telemetry, no remote config, no sign-in.
 
 ---
 
+## What's new in v3.3: welcome page and feedback
+
+- **Welcome page.** Opens once on first install (not on updates): pin the icon, start with Overview, check AI search, then audit a whole site or a core update. It runs inside the extension and makes no requests.
+- **One-time rating card.** From the 5th finished audit, Overview shows "Is SEO Sidekick useful?" with **Rate it** (opens the store's reviews page) and **Not now**. Either button retires it for good. It is shown to everyone the same way. Only a count of audits and the answer are kept, in `chrome.storage.local` (`shared/nudge.js`).
+- **Uninstall feedback.** When the extension is removed, Chrome opens a one-question page on buildwithsiddesh.com (`chrome.runtime.setUninstallURL`). The extension sends nothing; the link carries only the version number. Answering is optional and anonymous.
+- **New store summary line** in the manifest: top fixes with code, AI search and crawler checks, page speed, and which pages a core update hit.
+
 ## What's new in v3.2: core update impact report
 
 **v3.2.1:** new icon and colours (navy, pale blue and cyan) to match [buildwithsiddesh.com](https://www.buildwithsiddesh.com/). Features are unchanged.
@@ -330,6 +337,7 @@ seo-sidekick/
 │   └── click-scan.js             Render tab — content behind clicks
 ├── report/                       printable client report page
 ├── bulk/                         site audit page (sitemap / URL list) + core update impact view
+├── welcome/                      first-run page, opened once on install
 ├── inject/
 │   ├── link-checker.js           Module 1 — self-contained injected function
 │   ├── hreflang-checker.js       Module 2 — self-contained injected function
@@ -346,6 +354,7 @@ seo-sidekick/
 │   ├── pixel-measure.js          canvas measureText helpers
 │   ├── reco-rules.js / recos.js  recommendation engine (rules + renderer)
 │   ├── history.js                before/after audit history per URL
+│   ├── nudge.js                  one-time rating card (audit count, on-device)
 │   ├── handoff.js                client report, client email, dev tickets
 │   ├── botview.js                crawler view (Googlebot & AI bots vs browser)
 │   ├── gsc-import.js             reads Search Console exports (ZIP / CSV) on-device

@@ -1,4 +1,4 @@
-# Chrome Web Store: submission guide (v3.2.1, copy-paste ready)
+# Chrome Web Store: submission guide (v3.3.0, copy-paste ready)
 
 Everything to paste into the Chrome Web Store developer dashboard, in dashboard order.
 Dashboard: https://chrome.google.com/webstore/devconsole → SEO Sidekick.
@@ -7,16 +7,18 @@ What's new in 3.2: the **core update impact report** (Search Console import, whi
 
 What's new in 3.2.1: a new icon and new colours (navy, pale blue and cyan) to match the BuildWithSiddesh website. No change to features or permissions.
 
+What's new in 3.3.0: a welcome page on first install, a one-time "Is SEO Sidekick useful?" rating card from the 5th audit, and a one-question feedback page on buildwithsiddesh.com that Chrome opens when someone removes the extension. The package's summary line now matches the listing summary below. No new permissions.
+
 ## 1. Package
-Click **Package → Upload new package** and choose `UPLOAD-THIS-extension-package-v3.2.1.zip`.
-- Version 3.2.1 (higher than 3.2.0 and 3.1.0, as the store requires). If 3.2.0 is still in review, cancel that submission first, then upload 3.2.1.
+Click **Package → Upload new package** and choose `UPLOAD-THIS-extension-package-v3.3.0.zip`.
+- Version 3.3.0 (higher than the live 3.2.1, as the store requires).
 - No new permissions, so there is no permission warning for users.
 
 ## 2. Store listing
 
 **Name:** keep as is (it comes from the package).
 
-**Summary** (131 of 132 characters)
+**Summary** (131 of 132 characters). Since 3.3.0 the package's own description is this same line, so the dashboard's "summary from package" matches it.
 ```
 Free, private SEO audit in a side panel: top fixes with code, crawler and AI search checks, Core Web Vitals and core update impact.
 ```
@@ -90,7 +92,7 @@ Injects the audit scripts into the current page on demand to read its DOM, measu
 
 storage
 ```
-Keeps the user's preferences, the audit history of pages they checked, issues they marked as done or ignored, and any Search Console export they import for the core update report, on their own device only. Nothing is transmitted.
+Keeps the user's preferences, the audit history of pages they checked, issues they marked as done or ignored, any Search Console export they import for the core update report, and a count of audits so a one-time rating card is shown once, on their own device only. Nothing is transmitted.
 ```
 
 sidePanel
@@ -115,12 +117,13 @@ Needed to fetch the audited page's server HTML and response headers, the site's 
 - I do not use or transfer user data for purposes that are unrelated to my item's single purpose.
 - I do not use or transfer user data to determine creditworthiness or for lending purposes.
 
-**Privacy policy URL**
+**Privacy policy URL** (keep the one already saved)
 ```
-https://github.com/bobadesiddesh1-cmyk/seo-sidekick/blob/main/PRIVACY.md
+https://raw.githubusercontent.com/bobadesiddesh1-cmyk/seo-sidekick/main/PRIVACY.md
 ```
 
-Two answers changed since 3.1: **storage** and **Host permissions** now mention the Search Console import. Data usage stays "none": the imported file is read and kept on the user's device, and nothing is collected.
+**Changed in 3.3.0:** only the **storage** answer (it now mentions the audit count for the rating card). Data usage stays "none": the uninstall feedback page is a page on the BuildWithSiddesh website that Chrome opens after removal; the extension sends nothing, and answering it is optional and anonymous. The privacy policy explains it under "If you remove the extension".
+
 
 ## 4. Test instructions (if asked)
 ```
@@ -132,7 +135,7 @@ Click **Submit for review**. Reviews usually take a few days. Leave "Publish aut
 
 ## Building the package
 ```
-zip -rq seo-sidekick.zip manifest.json background.js icons/icon16.png icons/icon32.png icons/icon48.png icons/icon128.png icons/bws.svg content inject popup shared report bulk -x '*.DS_Store'
+zip -rq seo-sidekick.zip manifest.json background.js icons/icon16.png icons/icon32.png icons/icon48.png icons/icon128.png icons/bws.svg content inject popup shared report bulk welcome -x '*.DS_Store'
 ```
 
 ## Listing rules to keep in mind

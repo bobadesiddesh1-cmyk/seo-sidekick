@@ -1,11 +1,13 @@
 # Privacy Policy — SEO Sidekick
 
-_Last updated: 20 December 2026 (applies to version 3.2 and later)_
+_Last updated: 25 December 2026 (applies to version 3.3 and later)_
 
 **SEO Sidekick does not collect, store, transmit, or sell any personal data.**
 There are no accounts, no analytics, no telemetry, no ads and no tracking of any
-kind. The developer runs no servers and receives nothing from you. Everything
-the extension does happens in your own browser.
+kind. The extension sends nothing to the developer. Everything it does happens
+in your own browser. The only thing the developer can ever receive is an answer
+you choose to give on the optional feedback page described under
+[If you remove the extension](#if-you-remove-the-extension).
 
 ## What data we collect
 
@@ -26,7 +28,9 @@ your computer and are not shared with the developer or anyone else:
 - your bulk audit lists and results;
 - Search Console data you import for the core update report: page addresses
   with their clicks, impressions and positions, and the checks run on the pages
-  that moved most (kept for your last 5 sites).
+  that moved most (kept for your last 5 sites);
+- a count of the audits you have run and whether you have answered the one-time
+  "Is SEO Sidekick useful?" card, so the card is shown once and never again.
 
 Search Console files you add are read inside the extension's own page. They
 are never uploaded anywhere, and the extension does not connect to your Search
@@ -53,6 +57,26 @@ developer or to any other company:
   clicks moved most), to check what the losing pages have in common.
 
 Nothing from these requests is logged, stored remotely or sent anywhere else.
+
+The extension also opens these pages, only in a new tab:
+
+- the Chrome Web Store reviews page, when you click **Rate it** on the rating
+  card;
+- its own welcome page, once, when you first install it (this page is part of
+  the extension and makes no requests).
+
+## If you remove the extension
+
+When you remove SEO Sidekick, Chrome opens a short page on
+buildwithsiddesh.com asking what made you remove it. Chrome opens this page
+itself; the extension sends nothing. The page's address carries only the
+extension's version number.
+
+Answering is optional. If you answer, the website stores your reason, your
+optional comment and the version number, without your name or email address.
+That page is part of the BuildWithSiddesh website and is covered by its own
+privacy policy at https://www.buildwithsiddesh.com/privacy. You can simply
+close it.
 
 ## Page speed measurement
 
